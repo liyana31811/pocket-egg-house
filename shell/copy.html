@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新 Aru 外壳 · 口袋蛋小屋</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4e7;color:#314c3e;font:16px/1.7 system-ui;margin:0}main{max-width:530px;margin:auto;padding:8vh 22px 30px}header{color:#7b684d;font-weight:bold;font-size:13px;letter-spacing:.08em}h1{font-size:27px;margin:5px 0}p{margin:10px 0 19px}a{color:#28674e;text-underline-offset:4px}button{width:100%;background:#356955;border:0;color:white;border-radius:14px;padding:14px;font:inherit;font-weight:bold}button:disabled{opacity:.45}#status{font-size:14px;text-align:center}textarea{width:100%;height:160px;background:#fffdf5;border:1px solid #c4cfb6;border-radius:10px;padding:10px;font-size:16px}footer{border-top:1px solid #d3dac5;margin-top:24px;padding-top:15px;font-size:14px}
+</style></head>
+<body><main>
+<header>口袋蛋小屋 · ARU</header>
+<h1>更新云端外壳</h1>
+<p>复制后，打开原应用的代码编辑器，全选替换并保存。只更新游戏内容时，重新打开小屋就好。</p>
+<button id="copy" disabled>复制完整外壳</button>
+<p role="status" id="status">正在核对版本…</p>
+<details id="manual" hidden><summary>查看源码或手动复制</summary><textarea readonly spellcheck="false" aria-label="完整外壳源码"></textarea><a id="txt" download="pocket-egg-house-shell.txt">下载源码文本</a></details>
+<footer>第一次安装？<a href="../pocket-egg-house-cloud.zip" download>下载云端卡 ZIP</a>，在 Aru 里选「应用导入」。<p><a href="../">网页版试玩</a>　·　<a href="https://github.com/liyana31811/pocket-egg-house">GitHub 仓库</a></p></footer>
+</main>
+<script>
+const find=id=>document.getElementById(id),btn=find("copy"),note=find("status"),area=document.querySelector("textarea");
+async function load(){
+ const get=async path=>{const res=await fetch(path+"?t="+Date.now(),{cache:"no-store"});if(!res.ok)throw Error();return res.text()};
+ const [source,sums]=await Promise.all([get("./index.html"),get("../SHA256SUMS")]);
+ const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(source));
+ const digest=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join("");
+ if(!sums.split("\n").includes(digest+"  shell/index.html"))throw Error();
+ area.value=source;find("txt").href=URL.createObjectURL(new Blob([source],{type:"text/plain;charset=utf-8"}));
+ find("manual").hidden=false;btn.disabled=false;note.textContent="校验通过 · 含 5 个协作者工具";
+ btn.onclick=async()=>{try{await navigator.clipboard.writeText(source);note.textContent="已复制，可以回到 Aru 粘贴了。"}
+ catch{find("manual").open=true;area.focus();area.select();area.setSelectionRange(0,source.length);note.textContent="请长按选中的源码，选择「复制」。"}};
+}
+load().catch(()=>{note.textContent="未能校验源码，请稍后刷新再试。"});
+</script></body></html>

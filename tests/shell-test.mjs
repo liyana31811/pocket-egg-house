@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const game=fs.readFileSync("index.html","utf8");
+const shell=fs.readFileSync("shell/index.html","utf8");
+const spec=html=>html.match(/<script id="aru-miniapp" type="application\/json">(.*?)<\/script>/s)[1];
+assert.equal(spec(game),spec(shell));
+const script=shell.split('<script>')[1].split('</script>')[0].replace(/enter\(\);\s*$/,'enter()');
+const fields={retry:{},status:{}};
+let output='',n=0,ready=0;
+const context={URL,setTimeout,clearTimeout,AbortController,window:{PolarisRoom:{whenReady(){ready++}}},
+ document:{getElementById:id=>fields[id],open(){},write(txt){output=txt},close(){}},
+ fetch:async(url,opt)=>{
+  const u=new URL(url);assert.equal(u.origin+u.pathname,"https://liyana31811.github.io/pocket-egg-house/index.html");
+  assert.ok(u.searchParams.has("t"));assert.equal(opt.cache,'no-store');assert.equal(opt.credentials,'omit');
+  n++;return {ok:n!==1,status:503,url:n===2?"https://example.org/index.html":url,text:async()=>n===3?"<html>wrong page</html>":game}
+ }};
+await vm.runInNewContext(script,context);
+for(let i=1;i<=3;i++){
+ assert.equal(fields.retry.hidden,false);assert.equal(output,"");assert.equal(n,i);
+ await fields.retry.onclick();
+}
+assert.equal(ready,4);assert.equal(output,game);assert.equal(fields.retry.hidden,true);
+console.log('PASS · tools match, failed request, unexpected redirect, wrong page, retry, full game handoff');

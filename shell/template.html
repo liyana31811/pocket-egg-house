@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>口袋蛋小屋 · 云端版</title>
+<script id="aru-miniapp" type="application/json">__TOOL_JSON__</script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;color:#385748;background:linear-gradient(#c8e7ee,#f6f2d9 72%,#e0ebb9);font:15px/1.65 -apple-system,sans-serif}main{padding:26px;width:min(100%,420px)}svg{width:158px}h1{font-size:24px;letter-spacing:.08em;margin:8px auto}p{margin:5px 0 14px}button{font:inherit;background:#376954;color:#fff;border:0;padding:10px 26px;border-radius:30px}g{animation:smoke 2.4s ease-out infinite}@keyframes smoke{from{opacity:0;transform:translateY(8px)}40%{opacity:.9}to{opacity:0;transform:translate(12px,-10px)}}@media(prefers-reduced-motion:reduce){g{animation:none}}
+</style></head>
+<body><main>
+<svg viewBox="0 0 160 142" aria-hidden="true">
+<ellipse cx="80" cy="129" rx="67" ry="7" fill="#9bb581" opacity=".36"/>
+<g fill="#fffdf5"><circle cx="111" cy="23" r="5"/><circle cx="122" cy="14" r="8"/></g>
+<path fill="#d98868" d="M103 30h16v37h-16z"/><rect x="100" y="29" width="22" height="6" fill="#edab80" rx="3"/>
+<path fill="#ffdb9f" stroke="#ce9466" stroke-width="4" d="M30 74l50-38 50 38v49q0 5-5 5H35q-5 0-5-5z"/>
+<path fill="none" stroke="#3d7565" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" d="M19 77l61-46 61 46"/>
+<path fill="none" stroke="#62a58b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M19 73l61-46 61 46"/>
+<path fill="#fff9df" stroke="#b5774d" stroke-width="4" d="M80 58c-23 0-40 55 0 55s23-55 0-55Z"/>
+<path stroke="#5b4435" stroke-width="4" stroke-linecap="round" d="M73 86v3m14-3v3"/><path stroke="#ffa477" stroke-width="4" stroke-linecap="round" d="M66 93h2m24 0h2"/>
+</svg>
+<h1>口袋蛋小屋</h1>
+<p id="status" role="status">正在打开小屋…</p><button hidden id="retry">再试一次</button></main>
+<script>
+const gameURL="https://liyana31811.github.io/pocket-egg-house/index.html";
+const statusLine=document.getElementById("status"),retry=document.getElementById("retry");
+async function enter(){
+ retry.hidden=true;
+ statusLine.textContent="正在打开小屋…";
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{
+  const room=window.PolarisRoom;
+  if(room?.whenReady)await Promise.race([Promise.resolve().then(()=>room.whenReady()).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2300))]);
+  const url=new URL(gameURL);
+  url.searchParams.set("t",Date.now());
+  const response=await fetch(url.href,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  const arrived=new URL(response.url||url.href);
+  if(arrived.origin!==url.origin||arrived.pathname!==url.pathname)throw Error("地址不符");
+  const html=await response.text();
+  if(!html.includes('<meta name="egg-house" content="1">')||!html.includes('<script id="aru-miniapp" type="application/json">')||!html.trimEnd().endsWith('</html>'))throw Error("页面不完整");
+  statusLine.textContent="正在布置房间…";
+  document.open();document.write(html);document.close();
+ }catch(e){
+  statusLine.textContent="没能打开小屋，请检查网络后重试。"+(e.name==="AbortError"?"连接超时":e.message||"");
+  retry.hidden=false;
+ }finally{clearTimeout(timer)}
+}
+retry.onclick=enter;
+enter();
+</script></body></html>
