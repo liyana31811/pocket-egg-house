@@ -2,7 +2,8 @@
 from pathlib import Path
 import hashlib, json, re, zipfile, sys, io, os
 os.chdir(Path(__file__).resolve().parent.parent)
-version='b46.37'
+series='b46.37'
+version=series+'.1'
 game=Path("index.html").read_bytes()
 spec=re.search(rb'<script id="aru-miniapp" type="application/json">(.*?)</script>',game,re.S)[1]
 ids=[a['id'] for a in json.loads(spec)['actions']]
@@ -16,7 +17,7 @@ def manifest(cloud):
 template=Path('shell/template.html').read_bytes()
 assert template.count(b'__TOOL_JSON__')==1
 data['shell/index.html']=template.replace(b'__TOOL_JSON__',spec)
-for root,tag in [('',version),('shell/','cloud')]:
+for root,tag in [('',series),('shell/','cloud')]:
     data[root+'manifest.json']=manifest(bool(root))
     buf=io.BytesIO()
     with zipfile.ZipFile(buf,'w') as f:
