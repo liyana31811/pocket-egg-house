@@ -2,7 +2,7 @@
 <style id="egg-peek-style">
 html,body{margin:0;background:#fffaf1}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#fffaf1;color:#564336;text-align:center;font:16px/1.6 system-ui,sans-serif;z-index:9999;white-space:pre-wrap;word-break:break-word;overflow:hidden;touch-action:none}
-#msg .peek{grid-area:1/1;display:block;width:clamp(76px,min(27vw,29vh),112px);height:auto;overflow:visible;transform-origin:50% 77%;animation:pet-rock 4.8s ease-in-out var(--lap) infinite}
+#msg .peek{grid-area:1/1;position:relative;bottom:clamp(18px,6vh,60px);display:block;width:clamp(76px,min(27vw,29vh),112px);height:auto;overflow:visible;transform-origin:50% 77%;animation:pet-rock 4.8s ease-in-out var(--lap) infinite}
 #msg .rice,#msg[data-first=rice] .aqua{display:none}
 #msg[data-first=rice] .rice{display:block}
 #msg .lids{transform-box:fill-box;transform-origin:center;animation:pet-blink 4.8s ease-in-out var(--lap) infinite}

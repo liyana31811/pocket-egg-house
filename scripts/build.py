@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess, hashlib, json, re, zipfile, sys, io, os
 os.chdir(Path(__file__).resolve().parent.parent)
-series=version='b46.47'
+series=version='b46.48'
 game=Path("index.html").read_bytes()
 spec=subprocess.check_output(['node','scripts/tools.mjs'])
 tag=rb'<script id="aru-miniapp" type="application/json">(.*?)</script>'

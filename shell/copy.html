@@ -14,7 +14,7 @@
 <button id="copy" disabled>复制完整外壳</button>
 <p role="status" id="status">正在核对版本…</p>
 <details id="manual" hidden><summary>查看源码或手动复制</summary><textarea readonly spellcheck="false" aria-label="完整外壳源码"></textarea><a id="txt" download="pocket-egg-house-shell.txt">下载源码文本</a></details>
-<footer>第一次安装？<a href="../pocket-egg-house-cloud.zip?v=47" download>下载云端卡 ZIP</a>，在 Aru 里选「应用导入」。<p><a href="../">网页版试玩</a>　·　<a href="https://github.com/liyana31811/pocket-egg-house">GitHub 仓库</a></p></footer>
+<footer>第一次安装？<a href="../pocket-egg-house-cloud.zip?v=48" download>下载云端卡 ZIP</a>，在 Aru 里选「应用导入」。<p><a href="../">网页版试玩</a>　·　<a href="https://github.com/liyana31811/pocket-egg-house">GitHub 仓库</a></p></footer>
 </main>
 <script>
 const find=id=>document.getElementById(id),btn=find("copy"),note=find("status"),area=document.querySelector("textarea");
@@ -32,7 +32,7 @@ async function load(){
     !Array.isArray(spec.actions)||spec.actions.length!==ids.length||
     !ids.every(id=>spec.actions.some(a=>a.id===id&&a.handler&&a.parameters?.type==="object")))throw Error();
  area.value=source;find("txt").href=URL.createObjectURL(new Blob([source],{type:"text/plain;charset=utf-8"}));
- find("manual").hidden=false;btn.disabled=false;note.textContent="b46.47 · 已核对 5 个动作声明";
+ find("manual").hidden=false;btn.disabled=false;note.textContent="b46.48 · 已核对 5 个动作声明";
  btn.onclick=async()=>{try{await navigator.clipboard.writeText(source);note.textContent="已复制，可以回到 Aru 粘贴了。"}
  catch{find("manual").open=true;area.focus();area.select();area.setSelectionRange(0,source.length);note.textContent="请长按选中的源码，选择「复制」。"}};
 }
