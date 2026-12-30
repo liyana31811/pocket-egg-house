@@ -1,6 +1,6 @@
 # 口袋蛋小屋 · Pocket Egg House
 
-[打开小屋](https://liyana31811.github.io/pocket-egg-house/)　·　[下载 Aru 云端卡](https://liyana31811.github.io/pocket-egg-house/pocket-egg-house-cloud.zip?v=50)　·　[复制外壳源码](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=50)
+[打开小屋](https://liyana31811.github.io/pocket-egg-house/)　·　[下载 Aru 云端卡](https://liyana31811.github.io/pocket-egg-house/pocket-egg-house-cloud.zip?v=51)　·　[复制外壳源码](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=51)
 
 小屋里的住户会自己过日子。你可以只看一会儿，也可以点一下公交站接朋友来玩，拎起一只小家伙放到玩具旁，或者等有空时再捞一出戏。
 
@@ -10,13 +10,13 @@
 
 左上角的「试玩」可以临时换天气、快进或看剧情。点「退出」或重新打开小屋，就会回到试玩前的存档。日常天气可在设置中选城市、随季节变化或固定天气。
 
-- **看生活。** 放大房间看看谁在忙，点原处回到全景。三餐错过了也能回看。
+- **看生活。** 放大房间看看谁在忙，点原处回到全景。点电视或电视柜看大屏幕，点起居室右边三分之一看沙发，其他位置看起居室全景。三餐错过了也能回看。
 - **搭把手。** 晴天点一下晾着的被子，看看谁想接着晒。洗衣、做饭和接送朋友都有自己的时间。
 - **留个愿望。** 想看特别的故事，就往许愿池投一张纸条。写好的戏会等你捞起来才开演。电视里的小时候和往年生日是另外两类回忆。
 
 ## 装进 Aru
 
-已经装过云端卡但「应用动作」里没有工具时，请保留原卡，先在小屋里备份，再[复制新版外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=50)，替换原卡代码并保存，重新打开「应用动作」查看。只刷新游戏页面不会更新本地外壳的工具声明。
+已经装过云端卡但「应用动作」里没有工具时，请保留原卡，先在小屋里备份，再[复制新版外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=51)，替换原卡代码并保存，重新打开「应用动作」查看。只刷新游戏页面不会更新本地外壳的工具声明。
 
 1. 下载云端卡 ZIP，直接用 Aru 的「应用导入」打开。先进入一次小屋，等住户搬进来。
 2. 在「应用设置」→「能力」→「模型与协作者聊天」选择「协作者对话」，为应用新建对话或连接到当前聊天。
@@ -38,7 +38,7 @@
 
 ## 更新和存档
 
-云端卡会自动加载游戏更新。工具有变更时，在原应用内[复制并替换完整外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=50)，可以保留原来的聊天连接。换卡或换设备前，先在小屋设置中备份存档。
+云端卡会自动加载游戏更新。工具有变更时，在原应用内[复制并替换完整外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=51)，可以保留原来的聊天连接。换卡或换设备前，先在小屋设置中备份存档。
 
 网页用预设搭档和浏览器本地存档。Aru 使用各自的应用存档。两者各存各的，仓库不接收玩家存档。呼叫时会将相关小屋近况、称呼或愿望发给连接的协作者。启用城市天气时会用城市坐标查询 [Open-Meteo](https://open-meteo.com/)。请勿在昵称、纸条里填写敏感信息。
 
