@@ -10,7 +10,7 @@ __PEEK_STYLE__
 #feedback:has(button[hidden]){clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #status{margin:0 0 10px}
 #retry{background:#416b58;color:white;border:0;font:inherit;padding:10px 24px;border-radius:28px}
-@media(max-height:500px){#feedback{bottom:0;background:#fff9ed;padding:10px 15px}}
+@media(max-height:500px){#feedback{bottom:0;background:#fffaf1;padding:10px 15px}}
 </style></head>
 <body>
 __PEEK_MARKUP__
@@ -20,7 +20,7 @@ const gameURL="https://liyana31811.github.io/pocket-egg-house/index.html";
 const statusLine=document.getElementById("status"),retry=document.getElementById("retry");
 async function enter(){
  retry.hidden=true;statusLine.hidden=true;
- statusLine.textContent="正在打开小屋…";
+ statusLine.textContent="";
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
  try{
   const room=window.PolarisRoom;
@@ -33,7 +33,6 @@ async function enter(){
   if(arrived.origin!==url.origin||arrived.pathname!==url.pathname)throw Error("地址不符");
   const html=await response.text();
   if(!html.includes('<meta name="egg-house" content="1">')||!html.includes('<script id="aru-miniapp" type="application/json">')||!html.trimEnd().endsWith('</html>'))throw Error("页面不完整");
-  statusLine.textContent="正在布置房间…";
   window.__eggPeekCarry=window.__eggPeekStart;
   document.open();document.write(html);document.close();
  }catch(e){

@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib, json, re, zipfile, sys, io, os
 os.chdir(Path(__file__).resolve().parent.parent)
 series='b46.37'
-version=series+'.3'
+version=series+'.4'
 game=Path("index.html").read_bytes()
 spec=re.search(rb'<script id="aru-miniapp" type="application/json">(.*?)</script>',game,re.S)[1]
 # The embedded declaration uses a resource map. The ZIP manifest uses a list.

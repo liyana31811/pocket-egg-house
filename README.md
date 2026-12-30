@@ -4,7 +4,7 @@
 
 小屋里的住户会自己过日子。你可以只看一会儿，也可以点一下公交站接朋友来玩，拎起一只小家伙放到玩具旁，或者等有空时再捞一出戏。
 
-每次开门随机遇见一只幼崽，加载期间不会换人。想慢慢看，可以单独打开[小水滴](https://liyana31811.github.io/pocket-egg-house/shell/peek.html?pet=drop)或[小糯米](https://liyana31811.github.io/pocket-egg-house/shell/peek.html?pet=mochi)的入场动画。
+每次开门随机遇见一只幼崽，加载期间不会换人。想慢慢看，可以单独打开[小水滴](https://liyana31811.github.io/pocket-egg-house/shell/peek.html?pet=drop&v=374)或[小糯米](https://liyana31811.github.io/pocket-egg-house/shell/peek.html?pet=mochi&v=374)的入场动画。
 
 ## 第一次来玩
 
@@ -14,12 +14,12 @@
 
 ## 装进 Aru
 
-已经装过云端卡但「应用动作」里没有工具时，请保留原卡，先在小屋里备份，再[复制新版外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=373)，替换原卡代码并保存，重新打开「应用动作」查看。只刷新游戏页面不会更新本地外壳的工具声明。
+已经装过云端卡但「应用动作」里没有工具时，请保留原卡，先在小屋里备份，再[复制新版外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=374)，替换原卡代码并保存，重新打开「应用动作」查看。只刷新游戏页面不会更新本地外壳的工具声明。
 
 | 版本 | 适合谁 |
 | --- | --- |
 | [云端外壳 ZIP](https://liyana31811.github.io/pocket-egg-house/pocket-egg-house-cloud.zip) | 每次打开联网加载这里发布的最新版，安装包只含加载页和工具声明。请只安装自己信任的来源。 |
-| [完整卡 ZIP · b46.37.3](https://liyana31811.github.io/pocket-egg-house/pocket-egg-house-b46.37.zip) | 把游戏一起装进卡里，手动更新。城市天气和协作者仍需联网。 |
+| [完整卡 ZIP · b46.37.4](https://liyana31811.github.io/pocket-egg-house/pocket-egg-house-b46.37.zip) | 把游戏一起装进卡里，手动更新。城市天气和协作者仍需联网。 |
 
 1. 下载其中一个 ZIP，直接用 Aru 的「应用导入」打开。先进入一次小屋，等住户搬进来。
 2. 在「应用设置」→「能力」→「模型与协作者聊天」选择「协作者对话」，为应用新建对话或连接到当前聊天。
@@ -47,7 +47,7 @@
 
 ## 发布维护
 
-本仓库提供 b46.37.3 单文件游戏、Aru 接入代码和安装包。使用支持 WebGL 2 的浏览器。`index.html` 里的 `aru-miniapp` 声明是两个包共用的工具定义。外壳通过同一页面载入本体，保留 PolarisRoom。存档写入 `eggHouseV1`，工具写入 `eggHouseInbox`。请避免同时在两个窗口操作同一份存档。
+本仓库提供 b46.37.4 单文件游戏、Aru 接入代码和安装包。使用支持 WebGL 2 的浏览器。`index.html` 里的 `aru-miniapp` 声明是两个包共用的工具定义。外壳通过同一页面载入本体，保留 PolarisRoom。存档写入 `eggHouseV1`，工具写入 `eggHouseInbox`。请避免同时在两个窗口操作同一份存档。
 
 修改游戏或 [外壳模板](shell/template.html) 后，在仓库根目录运行以下命令。自行部署时请先把模板中的 `gameURL` 改成自己的 HTTPS 入口，并更新下载链接。
 
