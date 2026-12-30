@@ -1,11 +1,15 @@
 """Build the Aru packages from the published standalone page, without network access."""
 from pathlib import Path
-import hashlib, json, re, zipfile, sys, io, os
+import subprocess, hashlib, json, re, zipfile, sys, io, os
 os.chdir(Path(__file__).resolve().parent.parent)
-series='b46.37'
-version=series+'.4'
+series=version='b46.47'
 game=Path("index.html").read_bytes()
-spec=re.search(rb'<script id="aru-miniapp" type="application/json">(.*?)</script>',game,re.S)[1]
+spec=subprocess.check_output(['node','scripts/tools.mjs'])
+tag=rb'<script id="aru-miniapp" type="application/json">(.*?)</script>'
+if re.findall(tag,game,re.S)!=[spec]:
+    raise ValueError("Regenerate the game declaration from scripts/tools.mjs")
+assert b'<meta name="egg-house" content="1">' in game and b'eggStudio38' not in game
+assert version.encode() in game
 # The embedded declaration uses a resource map. The ZIP manifest uses a list.
 declaration=json.loads(spec)
 if not isinstance(declaration.get('resources'),dict):
@@ -22,11 +26,15 @@ template=Path('shell/template.html').read_bytes()
 peek=Path('shell/peek.html').read_bytes()
 style=re.search(rb'<style id="egg-peek-style">.*?</style>',peek,re.S)[0]
 markup=peek[peek.index(b'<div id="msg"'):peek.index(b'</body>')].strip()
-for token,value in [(b'__TOOL_JSON__',spec),(b'__PEEK_MARKUP__',markup),(b'__PEEK_STYLE__',style)]:
+markup,code=markup.split(b'<script id="egg-peek-script">')
+code=code.split(b'</script>')[0]
+for token,value in [(b'__PEEK_SCRIPT__',code),(b'__TOOL_JSON__',spec),(b'__PEEK_MARKUP__',markup),(b'__PEEK_STYLE__',style)]:
     assert template.count(token)==1
     if value not in game:
         raise ValueError("Game and shell differ: "+token.decode())
     template=template.replace(token,value)
+assert template.count(b'aru-miniapp')==1 and template.count(b'<script')==2
+assert re.findall(tag,template,re.S)==[spec]
 data['shell/index.html']=template
 for root,tag in [('',series),('shell/','cloud')]:
     data[root+'manifest.json']=manifest(bool(root))

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN"><head>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>口袋蛋小屋 · 云端版</title>
-<script id="aru-miniapp" type="application/json">__TOOL_JSON__</script>
 __PEEK_STYLE__
 <style>
 #feedback{position:fixed;inset:auto 0 6vh;z-index:10000;font:15px/1.55 -apple-system,system-ui,sans-serif;color:#6c503c;padding:0 20px;text-align:center}
@@ -11,11 +11,15 @@ __PEEK_STYLE__
 #status{margin:0 0 10px}
 #retry{background:#416b58;color:white;border:0;font:inherit;padding:10px 24px;border-radius:28px}
 @media(max-height:500px){#feedback{bottom:0;background:#fffaf1;padding:10px 15px}}
-</style></head>
+</style>
+<script id="aru-miniapp" type="application/json">__TOOL_JSON__</script>
+</head>
 <body>
 __PEEK_MARKUP__
 <div id="feedback"><p id="status" role="status"></p><button hidden id="retry">再试一次</button></div>
 <script>
+(async()=>{
+__PEEK_SCRIPT__
 const gameURL="https://liyana31811.github.io/pocket-egg-house/index.html";
 const statusLine=document.getElementById("status"),retry=document.getElementById("retry");
 async function enter(){
@@ -32,7 +36,7 @@ async function enter(){
   const arrived=new URL(response.url||url.href);
   if(arrived.origin!==url.origin||arrived.pathname!==url.pathname)throw Error("地址不符");
   const html=await response.text();
-  if(!html.includes('<meta name="egg-house" content="1">')||!html.includes('<script id="aru-miniapp" type="application/json">')||!html.trimEnd().endsWith('</html>'))throw Error("页面不完整");
+  if(!html.includes('<meta name="egg-house" content="1">')||!html.includes(document.head.querySelector('script[type="application/json"]').id)||!html.trimEnd().endsWith('</html>'))throw Error("页面不完整");
   window.__eggPeekCarry=window.__eggPeekStart;
   document.open();document.write(html);document.close();
  }catch(e){
@@ -41,5 +45,9 @@ async function enter(){
  }finally{clearTimeout(timer)}
 }
 retry.onclick=enter;
-enter();
-</script></body></html>
+return enter();
+})();
+</script>
+</body>
+</html>
+

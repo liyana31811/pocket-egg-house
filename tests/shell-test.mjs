@@ -20,11 +20,17 @@ verifyDeclaration(shell);
 verifyDeclaration(game);
 assert.throws(()=>verifyDeclaration(shell.replace('"resources":{}','"resources":[]')),/embedded resources/);
 for(const dir of ['','shell/'])assert.deepEqual(JSON.parse(fs.readFileSync(dir+'manifest.json','utf8')).resources,[]);
+assert.equal(shell.split('aru-miniapp').length-1,1);
+assert.equal(shell.split('<script').length-1,2);
+assert.ok(shell.includes('</script>\n</head>'));
+for(const action of JSON.parse(spec(shell)).actions){
+ if(['house_look','house_wishes'].includes(action.id))assert.doesNotMatch(action.handler,/patchState|PolarisTool/);
+}
 const script=shell.split('<script>')[1].split('</script>')[0].replace(/enter\(\);\s*$/,'enter()');
-const fields={retry:{},status:{}};
+const fields={retry:{},status:{},msg:{dataset:{},style:{setProperty(){}},querySelector(){return {remove(){}}}}};
 let output='',n=0,ready=0;
 const context={URL,setTimeout,clearTimeout,AbortController,window:{PolarisRoom:{whenReady(){ready++}}},
- document:{getElementById:id=>fields[id],open(){},write(txt){output=txt},close(){}},
+ document:{head:{querySelector:()=>({id:'aru-miniapp'})},getElementById:id=>fields[id],open(){},write(txt){output=txt},close(){}},
  fetch:async(url,opt)=>{
   const u=new URL(url);assert.equal(u.origin+u.pathname,"https://liyana31811.github.io/pocket-egg-house/index.html");
   assert.ok(u.searchParams.has("t"));assert.equal(opt.cache,'no-store');assert.equal(opt.credentials,'omit');

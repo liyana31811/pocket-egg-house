@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 const read=path=>fs.readFileSync(path,'utf8');
 const intro=page=>read(page).match(/<script id="egg-peek-script">([\s\S]*?)<\/script>/)[1];
 const script=intro('shell/peek.html');
-for(const page of ['shell/index.html','index.html','lab38/index.html'])assert.equal(intro(page),script);
+assert.ok(read('shell/index.html').includes(script));
+for(const page of ['index.html','lab38/index.html'])assert.equal(intro(page),script);
 const open=(window,now,choice)=>{
  let removed,lag;
  const node={dataset:{},querySelector:selector=>({remove(){removed=selector}}),style:{setProperty:(k,v)=>{lag=v}}};
@@ -24,7 +25,7 @@ for(const roll of [.1,.9]){
 console.log('PASS · one baby per visit, elapsed time preserved, new choice on reopening');
 
 for(const page of ['shell/peek.html','shell/index.html','index.html','lab38/index.html']){
- const markup=read(page).split('<div id="msg"')[1].split('<script id="egg-peek-script">')[0];
+ const markup=read(page).split('<div id="msg"')[1].split('<script id="egg-peek-script">')[0].split('<div id="feedback"')[0];
  assert.equal((markup.match(/<svg class="peek /g)||[]).length,2);
  assert.doesNotMatch(markup,/class="(?:seeds|husk|glint|egg-name)"|<text|<linearGradient/);
  assert.equal(markup.slice(markup.indexOf('>')+1).replace(/<[^>]+>/g,'').trim(),'');
