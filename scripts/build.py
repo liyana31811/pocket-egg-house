@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib, json, re, zipfile, sys, io, os
 os.chdir(Path(__file__).resolve().parent.parent)
 series='b46.37'
-version=series+'.2'
+version=series+'.3'
 game=Path("index.html").read_bytes()
 spec=re.search(rb'<script id="aru-miniapp" type="application/json">(.*?)</script>',game,re.S)[1]
 # The embedded declaration uses a resource map. The ZIP manifest uses a list.
@@ -19,8 +19,15 @@ def manifest(cloud):
              note='Pocket Egg House · '+('自动更新' if cloud else version),iconShowsNote=True,version=1,iconShowsTitle=True)
     return json.dumps(obj,ensure_ascii=False,separators=(',',':')).encode()
 template=Path('shell/template.html').read_bytes()
-assert template.count(b'__TOOL_JSON__')==1
-data['shell/index.html']=template.replace(b'__TOOL_JSON__',spec)
+peek=Path('shell/peek.html').read_bytes()
+style=re.search(rb'<style id="egg-peek-style">.*?</style>',peek,re.S)[0]
+markup=peek[peek.index(b'<div id="msg"'):peek.index(b'</body>')].strip()
+for token,value in [(b'__TOOL_JSON__',spec),(b'__PEEK_MARKUP__',markup),(b'__PEEK_STYLE__',style)]:
+    assert template.count(token)==1
+    if value not in game:
+        raise ValueError("Game and shell differ: "+token.decode())
+    template=template.replace(token,value)
+data['shell/index.html']=template
 for root,tag in [('',series),('shell/','cloud')]:
     data[root+'manifest.json']=manifest(bool(root))
     buf=io.BytesIO()

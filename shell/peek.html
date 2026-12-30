@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>口袋蛋小屋 · 入场动画</title>
+<style id="egg-peek-style">
+html,body{margin:0;background:#fff9ed}
+#msg{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#fff9ed;color:#5b503f;text-align:center;font:16px/1.6 ui-rounded,"PingFang SC",system-ui,sans-serif;z-index:9999;white-space:pre-wrap;word-break:break-word;overflow:hidden;touch-action:none}
+#msg .nest{width:min(240px,80vw,55vh);position:relative;transform:translateY(-4vh);white-space:normal;user-select:none;-webkit-user-select:none}
+#msg .art{width:100%;aspect-ratio:240/200;position:relative}
+#msg svg,#msg .peek{display:block;width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+#msg .well{position:absolute;inset:0;clip-path:inset(0 0 28%);overflow:hidden}
+#msg .peek{transform-origin:50% 65%;animation:egg-breathe 3.6s ease-in-out infinite;animation-delay:var(--lap);will-change:transform}
+#msg .well{animation:egg-up .56s both;animation-delay:var(--lap)}
+#msg .rice,#msg[data-first="rice"] .aqua{display:none}
+#msg[data-first="rice"] .rice{display:block}
+#msg .eyes,#msg .curl,#msg .glint,#msg .springs,#msg .husk,#msg .ear{transform-origin:center;transform-box:fill-box;animation:egg-blink 1.8s infinite both;animation-delay:var(--lap)}
+#msg .ear{transform-origin:20% 65%;animation-name:ear-hop}
+#msg .curl{transform-origin:50% 70%;animation-name:curl-hop}
+#msg .glint{animation-name:egg-glint;animation-duration:3.6s}
+#msg .springs{animation-name:egg-grass;transform-origin:50% 90%}
+#msg .husk{animation-name:egg-settle;transform-origin:50% 95%}
+#msg .egg-name{display:block;color:#485c49;font-size:clamp(19px,min(6.3vw,6vh),26px);letter-spacing:.14em;text-indent:.14em;font-weight:760;line-height:1.45;margin-top:9px}
+#msg .seeds{display:flex;justify-content:center;gap:8px;margin-top:17px}
+#msg .seeds i{display:block;height:7px;width:7px;background:#81bfb3;border-radius:100%;animation:egg-dots 1.8s ease-in-out infinite;animation-delay:var(--lap)}
+#msg .seeds i:nth-child(2){background:#edbd63;animation-delay:calc(var(--lap) - 1.62s)}
+#msg .seeds i:last-child{background:#f0a186;animation-delay:calc(var(--lap) - 1.44s)}
+#msg .spoken{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#msg.eg-done{opacity:0;transition:opacity .18s ease-out;pointer-events:none}
+@keyframes egg-up{
+ 0%{transform:translateY(24%);opacity:0;animation-timing-function:cubic-bezier(.14,.65,.35,1)}
+ 28%{opacity:1}
+ 56%{transform:translateY(-2.8%)}
+ 78%{transform:translateY(.9%)}
+ 100%{transform:none}
+}
+@keyframes egg-breathe{
+ 0%,100%{transform:translateY(.8%)}
+ 22%{transform:translateY(-.7%)}
+ 39%{transform:translateY(.6%)}
+ 55%,63%{transform:translateY(-1.4%) rotate(-7deg)}
+ 78%{transform:translateY(.6%) rotate(1.8deg)}
+ 92%{transform:translateY(.25%)}
+}
+@keyframes egg-blink{0%,51%,59%,100%{transform:scaleY(1)}54%,56%{transform:scaleY(.09)}}
+@keyframes ear-hop{0%,100%{transform:rotate(8deg)}23%{transform:rotate(-10deg)}37%{transform:rotate(7deg)}50%,70%{transform:none}82%{transform:rotate(-10deg)}}
+@keyframes curl-hop{0%,100%{transform:rotate(-6deg)}23%{transform:rotate(4deg)}42%{transform:rotate(-3deg)}62%,75%{transform:none}}
+@keyframes egg-glint{0%,12%,72%,100%{transform:scale(.28);opacity:0}26%{transform:scale(1.1);opacity:1}49%{transform:scale(.87);opacity:.95}}
+@keyframes egg-grass{0%,43%,100%{transform:scaleX(1)}18%{transform:scaleX(1.04)}}
+@keyframes egg-settle{0%,42%,100%{transform:none}12%{transform:rotate(-2deg)}24%{transform:rotate(1.2deg)}}
+@keyframes egg-dots{0%,60%,100%{transform:none;opacity:.48}25%{transform:translateY(-4px);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ #msg .nest *{animation:none!important}#msg.eg-done{transition:none}
+}
+</style></head><body>
+<script>const pet=new URLSearchParams(location.search).get("pet");if(pet==="drop"||pet==="mochi")window.__eggPeekCarry={at:Date.now()-155,rice:pet==="mochi"};</script>
+<div id="msg" role="status" style="--lap:-.32s">
+<div class="nest" aria-hidden="true">
+<div class="art">
+<svg viewBox="0 0 240 200" fill="none">
+ <defs>
+  <linearGradient id="drop-jade" x2="0" y2="1"><stop stop-color="#a9e8de"/><stop offset=".65" stop-color="#92dbd7"/><stop offset="1" stop-color="#6dbebd"/></linearGradient>
+  <linearGradient id="rice-apricot" x2="0" y2="1"><stop stop-color="#ffd0ae"/><stop offset=".6" stop-color="#ffbc9f"/><stop offset="1" stop-color="#efa18c"/></linearGradient>
+  <linearGradient id="egg-butter" x2="0" y2="1"><stop stop-color="#fff6d3"/><stop offset=".76" stop-color="#ffebbb"/><stop offset="1" stop-color="#f5d399"/></linearGradient>
+ </defs>
+ <ellipse cx="120" cy="180" rx="88" ry="8.5" fill="#e6d5ae" opacity=".48"/>
+ <g class="springs">
+  <path fill="#9fbe82" d="M80 177Q42 172 44 144Q67 142 80 177M164 175Q168 143 195 148Q190 170 164 175"/>
+  <path fill="#77a387" d="M73 178Q47 158 24 166Q39 184 73 178M172 179Q192 156 214 163Q203 183 172 179"/>
+  <path fill="#ffd27a" d="M59 165c-10-2-10-13-2-13c-2-9 10-12 13-4c9-3 13 6 7 11c5 7-5 14-11 8c-3 6-11 5-7-2"/>
+  <circle cx="66" cy="157" r="4.1" fill="#fff7d7"/>
+  <circle cx="203" cy="143" r="3.4" fill="#edab7e"/>
+  <circle cx="33" cy="154" r="3.2" fill="#efaf78"/>
+ </g>
+ <path d="M60 117Q118 80 180 117L165 145H78Z" fill="#e8bd8a" stroke="#bf8854" stroke-width="3"/>
+</svg>
+<div class="well">
+ <div class="peek aqua"><svg viewBox="0 0 240 200">
+  <g class="curl">
+   <path d="M146 20C126 22 112 47 93 58C76 68 66 81 66 101C66 126 90 138 120 138C152 138 174 125 174 101Q174 77 147 58C135 48 143 35 150 26Q154 19 146 20Z" fill="url(#drop-jade)" stroke="#4a9695" stroke-width="3.3"/>
+   <path d="M86 77q5-8 14-12" fill="none" stroke="#e0faf1" stroke-linecap="round" stroke-width="6"/>
+  </g>
+    <g  fill="#49362e">
+   <g class="eyes"><ellipse cx="100" cy="94" rx="5.6" ry="7.6"/><ellipse cx="140" cy="94" rx="5.6" ry="7.6"/>
+   <g fill="#fffcf3"><circle cx="101.8" cy="90.8" r="1.85"/><circle cx="141.8" cy="90.8" r="1.85"/></g></g>
+   <path d="M114.6 101q5.4 6 10.8 0" stroke="#52342c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+   <g fill="#ef8583" opacity=".85"><ellipse cx="85" cy="104" rx="8.6" ry="4.95"/><ellipse cx="155" cy="104" rx="8.6" ry="4.95"/></g>
+  </g>
+
+ </svg></div>
+ <div class="peek rice"><svg viewBox="0 0 240 200">
+  <path class="ear" d="M102 69C108 35 137 18 161 30Q192 44 185 76C182 88 173 87 167 78Q150 54 132 74Z" fill="url(#rice-apricot)" stroke="#c87b61" stroke-width="3.3"/>
+  <path d="M63 101C63 69 87 49 116 49C148 49 168 73 168 101C168 127 146 137 115 137C83 137 63 126 63 101Z" fill="url(#rice-apricot)" stroke="#c87b61" stroke-width="3.3"/>
+  <path d="M82 76q5-8 14-11" stroke="#ffe9d1" fill="none" stroke-linecap="round" stroke-width="6"/>
+  <g transform="translate(-5 0)">  <g  fill="#49362e">
+   <g class="eyes"><ellipse cx="100" cy="94" rx="5.6" ry="7.6"/><ellipse cx="140" cy="94" rx="5.6" ry="7.6"/>
+   <g fill="#fffcf3"><circle cx="101.8" cy="90.8" r="1.85"/><circle cx="141.8" cy="90.8" r="1.85"/></g></g>
+   <path d="M114.6 101q5.4 6 10.8 0" stroke="#52342c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+   <g fill="#ef8583" opacity=".85"><ellipse cx="85" cy="104" rx="8.6" ry="4.95"/><ellipse cx="155" cy="104" rx="8.6" ry="4.95"/></g>
+  </g>
+</g>
+ </svg></div>
+</div>
+<svg viewBox="0 0 240 200">
+ <g class="husk">
+  <path d="M60 118Q60 112 65 115L83 126L99 115Q102 113 105 116L120 128L137 115Q140 113 143 116L157 126L176 114Q181 112 180 119C177 166 155 182 120 182C84 182 63 164 60 118Z" fill="url(#egg-butter)" stroke="#b47f50" stroke-linejoin="round" stroke-width="3.5"/>
+  <path d="M120 142v17m-8.5-8.5h17" stroke="#dea358" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="M75 137q2 8 7 13" stroke="#fffcef" fill="none" stroke-linecap="round" stroke-width="5"/>
+ </g>
+ <g fill="#f2b746">
+  <path class="glint" d="M48 47Q49 62 61 63Q49 65 48 79Q46 65 35 63Q46 62 48 47"/><path class="glint" d="M197 79Q198 89 206 91Q198 92 197 102Q195 92 188 91Q195 89 197 79"/>
+  <circle class="glint" cx="64" cy="43" r="3.6" fill="#ecaa78"/>
+ </g>
+</svg>
+</div>
+<b class="egg-name">口袋蛋小屋</b>
+<div class="seeds"><i></i><i></i><i></i></div>
+</div>
+<span class="spoken">正在打开小屋</span>
+</div>
+<script id="egg-peek-script">
+(()=>{
+ const box=document.getElementById("msg"),now=Date.now();
+ const carry=window.__eggPeekCarry;
+ delete window.__eggPeekCarry;
+ const seed=carry&&Number.isFinite(carry.at)&&now>=carry.at&&now-carry.at<120000?carry:
+  {at:now-155,rice:Math.random()<.5};
+ box.dataset.first=seed.rice?"rice":"aqua";
+ box.querySelector(seed.rice?".aqua":".rice")?.remove();
+ box.style.setProperty("--lap",-(now-seed.at)+"ms");
+ window.__eggPeekStart=seed;
+})();
+</script>
+</body></html>
