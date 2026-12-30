@@ -3,10 +3,14 @@ from pathlib import Path
 import hashlib, json, re, zipfile, sys, io, os
 os.chdir(Path(__file__).resolve().parent.parent)
 series='b46.37'
-version=series+'.1'
+version=series+'.2'
 game=Path("index.html").read_bytes()
 spec=re.search(rb'<script id="aru-miniapp" type="application/json">(.*?)</script>',game,re.S)[1]
-ids=[a['id'] for a in json.loads(spec)['actions']]
+# The embedded declaration uses a resource map. The ZIP manifest uses a list.
+declaration=json.loads(spec)
+if not isinstance(declaration.get('resources'),dict):
+    raise ValueError("aru-miniapp.resources must be a JSON object")
+ids=[a['id'] for a in declaration['actions']]
 assert ids==['house_'+k for k in ['look','wishes','note','gift','stage']]
 data={'index.html':game}
 def manifest(cloud):
@@ -25,6 +29,9 @@ for root,tag in [('',series),('shell/','cloud')]:
             entry=zipfile.ZipInfo(name,(2026,1,1,0,0,0))
             entry.external_attr=0o100644<<16
             f.writestr(entry,data[root+name],zipfile.ZIP_DEFLATED,compresslevel=9)
+    with zipfile.ZipFile(buf) as packed:
+        assert isinstance(json.loads(packed.read('manifest.json'))['resources'], list)
+        assert packed.read('index.html') == data[root+'index.html']
     data['pocket-egg-house-'+tag+'.zip']=buf.getvalue()
 data['SHA256SUMS']=''.join(hashlib.sha256(v).hexdigest()+'  '+k+'\n' for k,v in sorted(data.items())).encode()
 for name,raw in data.items():

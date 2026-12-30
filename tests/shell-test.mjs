@@ -5,6 +5,21 @@ const game=fs.readFileSync("index.html","utf8");
 const shell=fs.readFileSync("shell/index.html","utf8");
 const spec=html=>html.match(/<script id="aru-miniapp" type="application\/json">(.*?)<\/script>/s)[1];
 assert.equal(spec(game),spec(shell));
+const expected=['house_look','house_wishes','house_note','house_gift','house_stage'];
+function verifyDeclaration(html){
+ const d=JSON.parse(spec(html));
+ assert.deepEqual(d.resources,{},'embedded resources must be an object');
+ assert.deepEqual(d.actions.map(a=>a.id),expected);
+ for(const a of d.actions){
+  assert.equal(a.parameters.type,'object');
+  assert.ok(a.description.trim() && a.handler.trim());
+  new Function('PolarisRoom','PolarisTool',a.handler);
+ }
+}
+verifyDeclaration(shell);
+verifyDeclaration(game);
+assert.throws(()=>verifyDeclaration(shell.replace('"resources":{}','"resources":[]')),/embedded resources/);
+for(const dir of ['','shell/'])assert.deepEqual(JSON.parse(fs.readFileSync(dir+'manifest.json','utf8')).resources,[]);
 const script=shell.split('<script>')[1].split('</script>')[0].replace(/enter\(\);\s*$/,'enter()');
 const fields={retry:{},status:{}};
 let output='',n=0,ready=0;
