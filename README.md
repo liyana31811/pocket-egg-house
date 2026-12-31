@@ -1,6 +1,6 @@
 # 口袋蛋小屋 · Pocket Egg House
 
-[打开小屋](https://liyana31811.github.io/pocket-egg-house/)　·　[下载 Aru 云端卡](https://liyana31811.github.io/pocket-egg-house/pocket-egg-house-cloud.zip?v=52)　·　[复制外壳源码](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=52)
+[打开小屋](https://liyana31811.github.io/pocket-egg-house/)　·　[下载 Aru 云端卡](https://liyana31811.github.io/pocket-egg-house/pocket-egg-house-cloud.zip?v=tool-lite-20261231)　·　[复制外壳源码](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=tool-lite-20261231)
 
 小屋里的住户会自己过日子。你可以只看一会儿，也可以点一下公交站接朋友来玩，拎起一只小家伙放到玩具旁，或者等有空时再捞一出戏。
 
@@ -16,7 +16,7 @@
 
 ## 装进 Aru
 
-已经装过云端卡但「应用动作」里没有工具时，请保留原卡，先在小屋里备份，再[复制新版外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=52)，替换原卡代码并保存，重新打开「应用动作」查看。只刷新游戏页面不会更新本地外壳的工具声明。
+已经装过云端卡但「应用动作」里的工具未更新时，请保留原卡，先在小屋里备份，再[复制新版外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=tool-lite-20261231)，替换原卡代码并保存，重新打开「应用动作」查看。只刷新游戏页面不会更新本地外壳的工具声明。
 
 1. 下载云端卡 ZIP，直接用 Aru 的「应用导入」打开。先进入一次小屋，等住户搬进来。
 2. 在「应用设置」→「能力」→「模型与协作者聊天」选择「协作者对话」，为应用新建对话或连接到当前聊天。
@@ -28,17 +28,16 @@
 
 | 工具 | 行为 |
 | --- | --- |
-| `house_look` | 读最近一次保存的住户、天气、活动、动态、可送物品和操作回执。 |
-| `house_wishes` | 只查玩家投的剧场愿望及状态。 |
-| `house_note` | 贴一张不超过 30 字的便签，已有的便签会保留。 |
-| `house_gift` | 从当前可送清单选择一件小物或玩具。 |
-| `house_stage` | 给指定的待编愿望交剧本，校验通过后留在池里。 |
+| `house_look` | `op=state` 读住户、天气、动态、可送物及回执；`op=wishes` 查许愿池；`op=help` 按需查动作字段。 |
+| `house_act` | `op=note` 贴便签；`op=gift` 送物；`op=stage` 给指定待编愿望写戏。详细参数先查 `house_look(op=help)`。 |
+
+新版仅对外注册这两个入口。只在卡片内玩时可关闭应用工具；卡内主动呼叫仍按当次提示响应。已装旧版可直接在原卡替换外壳，不必另建卡。
 
 写入先排队。回到小屋，关掉弹窗，等剧情结束后再用 `house_look` 按编号核对回执。回执确认前无需重发。
 
 ## 更新和存档
 
-云端卡会自动加载游戏更新。工具有变更时，在原应用内[复制并替换完整外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=52)，可以保留原来的聊天连接。换卡或换设备前，先在小屋设置中备份存档。
+云端卡会自动加载游戏更新。工具有变更时，在原应用内[复制并替换完整外壳](https://liyana31811.github.io/pocket-egg-house/shell/copy.html?v=tool-lite-20261231)，可以保留原来的聊天连接。换卡或换设备前，先在小屋设置中备份存档。
 
 网页用预设搭档和浏览器本地存档。Aru 使用各自的应用存档。两者各存各的，仓库不接收玩家存档。呼叫时会将相关小屋近况、称呼或愿望发给连接的协作者。启用城市天气时会用城市坐标查询 [Open-Meteo](https://open-meteo.com/)。请勿在昵称、纸条里填写敏感信息。
 
