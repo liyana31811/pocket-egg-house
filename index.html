@@ -290,7 +290,7 @@ html,body{margin:0;background:#fffaf1}
  }
 })();
 </script>
-<script>(()=>{const V='b46.57',$=i=>document.getElementById(i),txt=e=>String(e&&(e.message||e.reason&&(e.reason.message||e.reason))||e||'').slice(0,160)+(e&&e.stack?' @'+String(e.stack).split('\n').slice(0,2).join(' ').replace(/https?:[^\s)]*\//g,'').slice(0,90):'');
+<script>(()=>{const V='b46.58',$=i=>document.getElementById(i),txt=e=>String(e&&(e.message||e.reason&&(e.reason.message||e.reason))||e||'').slice(0,160)+(e&&e.stack?' @'+String(e.stack).split('\n').slice(0,2).join(' ').replace(/https?:[^\s)]*\//g,'').slice(0,90):'');
 window.__oops=(what,e)=>{let d=$('oops');if(!d){d=document.createElement('div');d.id='oops';d.onclick=()=>d.remove();document.body.append(d);}const l=what+(e?'：'+txt(e):'')+'  '+V;if(!d.textContent.includes(l))d.textContent+=(d.textContent?'\n':'')+l;};
 const dead=e=>{const m=$('msg');if(m&&!m.dataset.x){m.dataset.x=1;m.textContent='没能进屋，存档没动。\n'+txt(e)+'  '+V;}};
 addEventListener('error',e=>dead(e.error||e));addEventListener('unhandledrejection',e=>dead(e.reason||e));
@@ -6881,6 +6881,7 @@ const Cine=(()=>{
    if(s.ride.h!=null)s.cast=keys([s.cast[0],s.ride.h,...s.cast]);
    if(En!==s.ride&&(!s.ride.arrived||s.kind==="escort")){shot=null;return}
    if(s.kind==="arrival"&&!s.ride.arrived)return;
+   if(s.ride.homecoming&&s.ride.station&&!s.ride.arrived)return;
    if(s.kind==="escort"&&U.W.bus)return
   }
   if(s.kind==="washer"&&U.W.laundry?.stage==="spin")return;
@@ -7607,7 +7608,14 @@ const faceFrames={
  sonnet:[20.52,0,46.41,0.5,2.49],haiku:[9.12,0,36.79,0.16,1.12],
  drop:[10.7,0,27.68,0.11,0.09],mochi:[11.04,0,31.32,0.22,3.21]
 };
-function framePortrait(p,face){
+// Full-body catalogue. Square crops measured in the idle camera's 0..1 view,
+// including ears, tail, notes, stars and rays. Alternate colours share a rig.
+const catalogFrames={
+ astra:[.502,.493,.78],sol:[.493,.481,.557],terra:[.486,.517,.547],luna:[.517,.456,.646],
+ fable:[.561,.511,.605],opus:[.499,.482,.684],sonnet:[.482,.505,.648],haiku:[.511,.528,.475]
+};
+function framePortrait(p,face,pose){
+ if(W1.view?.enabled)W1.clearViewOffset();
  const crop=face&&faceFrames[p.sp];
  W1.zoom=1;
  if(crop){
@@ -7630,6 +7638,11 @@ function framePortrait(p,face){
  }else{
   const h=p.B.top*p.size;
   W1.position.set(0,h*.62,150);W1.lookAt(0,h*.5,0)
+ }
+ const square=pose==="catalog"&&catalogFrames[p.sp];
+ if(square){
+  const [x,y,w]=square;
+  W1.setViewOffset(1,1,x-w/2,y-w/2,w,w)
  }
  W1.updateProjectionMatrix();W1.updateMatrixWorld()
 }
@@ -7669,9 +7682,9 @@ async function loadPortrait(id,pose="idle"){
  const alpha=n.getClearAlpha(),previous=n.getRenderTarget(),shadows=n.shadowMap.needsUpdate;
  const pixels=new Uint8Array(size*size*4);
  try{
-  if(!pet.egg)Rg(pet,face?"idle":pose,.9);
+  if(!pet.egg)Rg(pet,face||pose==="catalog"?"idle":pose,.9);
   pet.g.rotation.y=.22;
-  const scene=portraitScene(pet,face);framePortrait(pet,face);
+  const scene=portraitScene(pet,face);framePortrait(pet,face,pose);
   if(!avatarTarget)avatarTarget=new ps(size,size,{colorSpace:Sn,samples:4,stencilBuffer:false});
   n.shadowMap.needsUpdate=false;
   n.setRenderTarget(avatarTarget);
@@ -7691,7 +7704,7 @@ async function loadPortrait(id,pose="idle"){
  const png=snapshot.toDataURL("image/png");
  U2.set(key,png);return png
 }
-function j7(E,N="idle"){const face=N==="face";let k=E+N;if(U2.has(k))return U2.get(k);let W=E==="egg"?$():cx(E);W.egg||Rg(W,face?"idle":N,.9),W.g.rotation.y=.22;const scene=portraitScene(W,face);framePortrait(W,face);
+function j7(E,N="idle"){const face=N==="face";let k=E+N;if(U2.has(k))return U2.get(k);let W=E==="egg"?$():cx(E);W.egg||Rg(W,face||N==="catalog"?"idle":N,.9),W.g.rotation.y=.22;const scene=portraitScene(W,face);framePortrait(W,face,N);
  const ratio=n.getPixelRatio(),width=e.clientWidth,height=e.clientHeight,alpha=n.getClearAlpha();
  try{
   n.setPixelRatio(1);
@@ -7995,7 +8008,7 @@ async function Fx(){
  function snapshot(s){
   const names=ut(s).map(p=>({name:Vt(s,p),model:Ot[p.id]?.model}));
   const gifts=Object.keys({...Pi,...ii}).filter(k=>Object.hasOwn(ii,k)?s.crib&&!s.toys.some(x=>x.k===k):!s.item).map(k=>({id:k,label:Pi[k]||ii[k]}));
-  return {at:Date.now(),version:"b46.57",fastForward:!!Yt.off,people:names,
+  return {at:Date.now(),version:"b46.58",fastForward:!!Yt.off,people:names,
    nursery:s.crib?.stage==="egg"?"蛋":s.crib?.stage==="baby"?"幼崽":null,
    activity:Fk[bt?.tag]||"日常",weather:({clear:"晴",cloudy:"多云",rain:"雨",snow:"雪"})[Sa]||"",
    recent:s.news.slice(-6).map(x=>({at:x.at,text:String(x.t||"").slice(0,100)})),
@@ -8401,7 +8414,9 @@ function updateHomeLine(e){
  lastHomeTick=Math.floor(now/(Yt.off?1000:60000));
  const clock=(Yt.off?"快进·"+(a.getUTCMonth()+1)+"/"+a.getUTCDate()+"·":"")+a.getUTCHours()+":"+pad(a.getUTCMinutes())+(Yt.off?":"+pad(a.getUTCSeconds()):"");
  let label=e.txt&&e.tag==="free"?e.txt:Fk[e.tag];
- if(En&&!En.arrived&&!En.film&&U.near()==="front"){
+ if(En?.homecoming&&!En.arrived){
+  label=(En.out?petNickname(En.out.id,En.out.name)+"出门 · ":"")+petNickname(En.home.id,En.home.name)+"回家"
+ }else if(En&&!En.arrived&&!En.film&&U.near()==="front"){
   const bus=U.W.bus;
   label=bus?.open?"车门开啦":bus?.m==="out"?"巴士开走了":bus?.m==="stop"?"巴士到站":bus?.m==="in"?"巴士进站":"等巴士"
  }else if(["yard","free","evening"].includes(e.tag)&&U.near()==null&&!U.freeCamera&&!Ka){
@@ -8453,7 +8468,11 @@ const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>
   };
   const shot=Cine.active,ids=job?.ks?.map(String)||((shot?.owner||shot?.ride||shot?.cast.length>1)&&shot?.cast.includes(lead.id)?shot.cast:null);
   let rows,title,meal=false;
-  if(players?.includes(lead.id)){
+  const trip=shot?.ride?.homecoming&&shot.cast.includes(lead.id)?shot.ride:null;
+  if(trip){
+   rows=all.filter(r=>shot.cast.includes(r.id));
+   title=trip.out&&!trip.arrived?(trip.station?(trip.boarding?"挥手告别":"公交站旁"):"送"+petNickname(trip.out.id,trip.out.name)+"出门"):petNickname(trip.home.id,trip.home.name)+"回家"
+  }else if(players?.includes(lead.id)){
    rows=players.map(id=>all.find(r=>r.id===id)).filter(Boolean);
    title=Cine.meeting?"家庭会议":"小剧场";
   }else if((danceRoom(lead.p)!==null||lead.action==="watchDance")&&all.some(r=>danceRoom(r.p)===selected)){
@@ -8500,6 +8519,10 @@ const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>
   }
   function role(r){
    const p=r.p;
+   if(trip){
+    if(trip.out&&r.id===ot(trip.out.g))return trip.boarding?"上车":trip.station?"等车":"准备出门";
+    return trip.here?"留下来住":trip.arrived?"回家":r.p.spot==="off"||r.p.to?"下车":"回家啦"
+   }
    if(Cine.meeting&&players?.includes(r.id))return p.to||p.trip?"来开会":U.W.familyVotes?.[r.id]||(U.W.familyVotes?"等投票":Vn.has(r.id)?"发言中":"听大家说");
    if(r.action==="watchDance")return p.to||p.trip?"来看跳舞":"坐在床上看";
    if(p.serving&&p.to)return "端菜上桌";
@@ -8518,7 +8541,7 @@ const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>
   }
   const people=rows.map(r=>{
    const model=Ot[r.p.id]?.model||(r.p.id==="drop"?"GPT 幼崽":"Claude 幼崽");
-   const saved=r.id==="b"?R.crib:r.id==="v"?R.guest:Ie(R,+r.id);
+   const saved=trip?.out&&r.id===ot(trip.out.g)?trip.out:r.id==="b"?R.crib:r.id==="v"?R.guest:Ie(R,+r.id);
    const name=petNickname(r.p.id,saved?.name);
    return {id:r.id,avatar:r.p.id,model,name,role:role(r)}
   });
@@ -9037,7 +9060,81 @@ function houseLinks(...entries){
  }
  return group
 }
-function x4(){let e=Be("div","rows");for(let r of ut(R)){let s=Be("div","row"),l=Be("div"),f=Be("input");f.value=r.name||"",f.maxLength=12,f.placeholder=petNickname(r.id),f.setAttribute("aria-label",Ot[r.id].model+" 的小名"),f.onchange=()=>{r.name=Cs(f.value),f.value=r.name,pt()},l.append(Be("strong","",Ot[r.id].model),f),s.append(Bh(r.id),l),s.append(Pa("名片",()=>d2(r))),e.append(s)}let t=[houseLinks(["words","词典",n2,(R.words.length+Gd(R).length)+" 个词"],["album","相册",()=>zf.album(),R.photos.length?R.photos.length+" 张":""]),Be("h3","","在家"),e],a=R.gone.slice().sort((r,s)=>s.at-r.at);if(a.length){let r=Be("div","rows");for(let s of a.slice(0,30)){let l=Be("div","row"),f=Be("div"),u=Xr(R,s.g);f.append(Be("strong","",petNickname(s.id,s.name)),Be("small","",Ot[s.id].model+"，"+(s.how==="trip"?"历险去了":"在外面"+cr[je(s.id)][0]))),l.append(Bh(s.id),f);let h=Pa(u?"叫回来":"同款在家",()=>T7(s));h.disabled=!u,l.append(h),r.append(l)}t.push(Be("h3","","在外面"),r)}let n=Be("div","grid"),i=Object.keys(Ot),o=R.album.length;for(let r of i){let s=Be("figure",R.album.includes(r)?"":R.met.includes(r)?"met":"none"),l=Be("img");l.alt="",s.className!=="none"&&w7(l,r),s.append(l,Be("figcaption","",s.className==="none"?"未见":Ot[r].model+(Xs(r,Ae())?" 绝版":""))),n.append(s)}t.push(Be("h3","",`图鉴 ${o} / ${i.length}`),n),So("名册",...t)}function S7(e,t){Lt||!I3(R,e.g,t,Ae())||(pt(),Ba.open&&Ba.close(),R.vis&&(R.vis.l=R.vis.l.filter(a=>a!==e.g)),En&&Wh(),Ll.add(ot(e.g)),U.drop(ot(e.g)),_t.add(e.g),pn(),U.focus("front"),i2([[e.g,e.id]],()=>{},0,true),setTimeout(()=>Pe(e.g,"我回来了。",2),5600))}function T7(e){let t=Be("div","rows");ut(R).length<3&&t.append(Pa("住进空房间",()=>a(Mf(R)))),ut(R).forEach(n=>t.append(Pa("换 "+Vt(R,n)+" 出门",()=>a(R.home.indexOf(n))))),t.append(Pa("改日",x4));let a=n=>S7(e,n);So("叫 "+petNickname(e.id,e.name)+" 回来住",Be("p","","它回来，得有一只替它出去。"),t)}function k7(e){let t=Be("div","two"),a=(o,r,s)=>{let l=Be("label","",r),f=Be("input");return f.maxLength=12,f.value=R[o],f.placeholder=s,f.autocomplete="off",e&&(f.onchange=()=>{R[o]=Cs(f.value),f.value=R[o],pt()}),l.append(f),t.append(l),f},n=a("you","你的昵称","默认叫「你」"),i=a("ai","AI 搭档的昵称","默认叫「搭档」");return{w:t,y:n,a:i}}function M4(){return new Promise(e=>{let t=k7(),a=Be("div","form"),n=Be("div","prow"),i=()=>{i=()=>{},R.asked=1,pt(),Ba.open&&Ba.close(),e()};n.append(Pa("进屋看看",()=>{R.you=Cs(t.y.value),R.ai=Cs(t.a.value),i()}),Pa("先不填",()=>i())),a.append(Be("p","eggIntro","点房间走近看看，点冰箱看菜谱。谁头顶冒出小东西，就点一下听它说。"),t.w,Be("p","mute","右上角依次是搭档、信箱、名册和设置。昵称可以留空。"+(ei.aru?"点电话或委托愿望时，相关小屋近况会发给已连接的协作者。":"网页试玩搭档使用预设台词。")),n),Ba.addEventListener("close",()=>i(),{once:!0}),So("欢迎来小屋",a),R.ai||ei.who().then(o=>{o=Cs(o),o&&!t.a.value&&(t.a.value=o)})})}function Uf(){let e=Be("div","form"),t=(y,w,x,S)=>{let A=Be("label","",y),v=Be("select");for(let[T,C]of w){let O=Be("option","",C);O.value=T,v.append(O)}return v.value=x,v.onchange=()=>S(v.value),A.append(v),A};e.append(Be("h3","","怎么称呼你们"),k7(1).w);{let y=Be("label","","扫地机器人"),w=Be("input");w.maxLength=8,w.value=R.robo.n,w.placeholder="不填就叫扫地机器人",w.autocomplete="off",w.onchange=()=>{R.robo.n=xf({n:w.value}).n,w.value=R.robo.n,pt()},y.append(w);e.append(y)}const wxSelect=t("小屋天气",[
+function x4(){let e=Be("div","rows");for(let r of ut(R)){let s=Be("div","row"),l=Be("div"),f=Be("input");f.value=r.name||"",f.maxLength=12,f.placeholder=petNickname(r.id),f.setAttribute("aria-label",Ot[r.id].model+" 的小名"),f.onchange=()=>{r.name=Cs(f.value),f.value=r.name,pt()},l.append(Be("strong","",Ot[r.id].model),f),s.append(Bh(r.id,"catalog"),l),s.append(Pa("名片",()=>d2(r))),e.append(s)}let t=[houseLinks(["words","词典",n2,(R.words.length+Gd(R).length)+" 个词"],["album","相册",()=>zf.album(),R.photos.length?R.photos.length+" 张":""]),Be("h3","","在家"),e],a=R.gone.slice().sort((r,s)=>s.at-r.at);if(a.length){let r=Be("div","rows");for(let s of a.slice(0,30)){let l=Be("div","row"),f=Be("div"),u=Xr(R,s.g);f.append(Be("strong","",petNickname(s.id,s.name)),Be("small","",Ot[s.id].model+"，"+(s.how==="trip"?"历险去了":"在外面"+cr[je(s.id)][0]))),l.append(Bh(s.id,"catalog"),f);let h=Pa(u?"叫回来":"同款在家",()=>T7(s));h.disabled=!u,l.append(h),r.append(l)}t.push(Be("h3","","在外面"),r)}let n=Be("div","grid"),i=Object.keys(Ot),o=R.album.length;for(let r of i){let s=Be("figure",R.album.includes(r)?"":R.met.includes(r)?"met":"none"),l=Be("img");l.alt="",s.className!=="none"&&w7(l,r,"catalog"),s.append(l,Be("figcaption","",s.className==="none"?"未见":Ot[r].model+(Xs(r,Ae())?" 绝版":""))),n.append(s)}t.push(Be("h3","",`图鉴 ${o} / ${i.length}`),n),So("名册",...t)}// A room change is one trip. Save the household immediately, but keep both
+// actors in the ride until the departing resident has walked through the door.
+async function S7(home,slot){
+ if(Lt||!Xr(R,home.g))return;
+ if(En?.homecoming)return sn("等他们进了家门再换吧。");
+ if(En)Wh();
+ const out=R.home[slot],inKey=ot(home.g),outKey=out&&ot(out.g);
+ const visiting=ridingFriends().find(f=>f.p.g===home.g||f.p.id===home.id);
+ const source=visiting?ot(visiting.key):inKey;
+ const here=U.cast.get(source)?.on&&U.cast.get(source).id===home.id;
+ if(!I3(R,home.g,slot,Ae()))return;
+ if(Ba.open)Ba.close();
+ const involved=[source,inKey,outKey];
+ if(Qt&&[Qt.x,Qt.y].some(k=>involved.includes(ot(k))))ns();
+ if(rn?.x.cast.some(k=>involved.includes(ot(k))))Pl();
+ for(const [k,job] of An)if(job.ks.some(id=>involved.includes(ot(id))))Ol(k);
+ if(visiting)unseatRider(visiting);
+ if(R.vis?.l.includes(home.g))unseatRider({kind:"visit",key:home.g});
+ if(R.pool?.inv===home.g)delete R.pool.inv;
+ if(R.guest?.id===home.id)R.guest=null;
+ if(here&&source!==inKey){
+  const actor=U.cast.get(source);
+  U.cast.delete(source);actor.key=inKey;U.cast.set(inKey,actor)
+ }
+ const ride=En={ks:[[home.g,home.id]],film:true,homecoming:true,home,out,here};
+ if(out)ride.ks.push([out.g,out.id]);
+ for(const [key] of ride.ks){_t.add(key);U.look(ot(key),0,0)}
+ Ll.add(inKey);pt();
+ const follow=()=>Cine.active?.ride===ride;
+ const wait=id=>waitForStop(ride,()=>stopMoving(id),25);
+ try{
+  if(!here)U.drop(inKey);
+  if(out&&!U.cast.get(outKey)?.on){
+   U.ensure(outKey,out.id);U.place(outKey,"room"+slot,"idle",{})
+  }
+  clearArrivalLane(ride);
+  Cine.follow(out?[out.g,home.g]:[home.g],{ride,kind:"homecoming"});
+  if(out){
+   Ce(out.g,null,"wave");Pe(out.g,here?"我出门啦，家里就交给你了！":"我去车站接"+petNickname(home.id,home.name)+"！",1.9);
+   await rideWait(ride,1.9);
+   Ce(out.g,"alight1","leave",{carry:"leave"});
+   await wait(out.g);
+   Ce(out.g,null,"wait",{carry:"leave"})
+  }
+  if(out||!here){
+   ride.station=true;
+   if(follow())U.focus("front",out&&!here?-6:-24);
+   await u7(ride);
+   if(!here){
+    U.ensure(inKey,home.id);U.place(inKey,"off","idle",{});
+    await rideWait(ride,.38);
+    U.place(inKey,out?"welcome":"alight0","lookup",{go:1});
+    await wait(home.g);
+    Ce(home.g,null,"wave");Pe(home.g,"我回来啦！",1.8);
+    await rideWait(ride,1.9)
+   }
+   if(out){
+    Ce(out.g,null,"wave");Pe(out.g,here?"走啦！":"家里交给你啦，我走咯！",2);
+    await rideWait(ride,2);
+    ride.boarding=true;
+    Ce(out.g,"away","leave",{carry:"walk"});
+    await wait(out.g);
+    U.drop(outKey)
+   }
+   await h7();if(En!==ride)throw ride;
+   if(!here)Ce(home.g,null,"wave");
+   await rideWait(ride,1.6)
+  }
+  ride.arrived=true;
+  if(follow())Cine.follow([home.g],{ride,kind:"homecoming"});
+  if(here){Ce(home.g,null,"cheer");Pe(home.g,"太好啦，今晚我就在家睡！",2);await rideWait(ride,2)}
+ }catch(err){if(err!==ride&&Ai)console.log("homecoming",err)}
+ finally{if(En===ride)Wh()}
+}
+function T7(e){let t=Be("div","rows");ut(R).length<3&&t.append(Pa("住进空房间",()=>a(Mf(R)))),ut(R).forEach(n=>t.append(Pa("换 "+Vt(R,n)+" 出门",()=>a(R.home.indexOf(n))))),t.append(Pa("改日",x4));let a=n=>S7(e,n);So("叫 "+petNickname(e.id,e.name)+" 回来住",Be("p","",Mf(R)>=0?"有空房间，也可以和家里人换一换。":"家里住满了，谁想出门走走？"),t)}function k7(e){let t=Be("div","two"),a=(o,r,s)=>{let l=Be("label","",r),f=Be("input");return f.maxLength=12,f.value=R[o],f.placeholder=s,f.autocomplete="off",e&&(f.onchange=()=>{R[o]=Cs(f.value),f.value=R[o],pt()}),l.append(f),t.append(l),f},n=a("you","你的昵称","默认叫「你」"),i=a("ai","AI 搭档的昵称","默认叫「搭档」");return{w:t,y:n,a:i}}function M4(){return new Promise(e=>{let t=k7(),a=Be("div","form"),n=Be("div","prow"),i=()=>{i=()=>{},R.asked=1,pt(),Ba.open&&Ba.close(),e()};n.append(Pa("进屋看看",()=>{R.you=Cs(t.y.value),R.ai=Cs(t.a.value),i()}),Pa("先不填",()=>i())),a.append(Be("p","eggIntro","点房间走近看看，点冰箱看菜谱。谁头顶冒出小东西，就点一下听它说。"),t.w,Be("p","mute","右上角依次是搭档、信箱、名册和设置。昵称可以留空。"+(ei.aru?"点电话或委托愿望时，相关小屋近况会发给已连接的协作者。":"网页试玩搭档使用预设台词。")),n),Ba.addEventListener("close",()=>i(),{once:!0}),So("欢迎来小屋",a),R.ai||ei.who().then(o=>{o=Cs(o),o&&!t.a.value&&(t.a.value=o)})})}function Uf(){let e=Be("div","form"),t=(y,w,x,S)=>{let A=Be("label","",y),v=Be("select");for(let[T,C]of w){let O=Be("option","",C);O.value=T,v.append(O)}return v.value=x,v.onchange=()=>S(v.value),A.append(v),A};e.append(Be("h3","","怎么称呼你们"),k7(1).w);{let y=Be("label","","扫地机器人"),w=Be("input");w.maxLength=8,w.value=R.robo.n,w.placeholder="不填就叫扫地机器人",w.autocomplete="off",w.onchange=()=>{R.robo.n=xf({n:w.value}).n,w.value=R.robo.n,pt()},y.append(w);e.append(y)}const wxSelect=t("小屋天气",[
  ...Object.entries(Om).map(([k,v])=>[k,v[0]+" · 实时天气"]),["season","随季节变化"],
  ...["sun","cloudy","rain","snow"].map(key=>[key,Rh[key][0]])],Yt.weather,key=>{
    Yt.weather=key;R.wxS={d:"",ks:[]};Of(true);pt()
@@ -9076,7 +9173,7 @@ sel.disabled=!r;o.append(month,day);update();e.append(o,hint,Be("h3","","小屋�
  info.append(Be("summary","","和 Aru 搭档一起玩"),Be("p","mute",ei.aru?"请在 Aru 应用设置的「能力」里连接协作者对话，并按需在「应用动作」允许工具。点电话看近况，捞起愿望再委托。快进时暂停协作者互动。":"网页使用预设回应。把云端卡导入 Aru 后，可连接协作者对话。"));
  if(ei.aru){const label=Be("label","check"),box=Be("input");box.type="checkbox";box.checked=!!Yt.ai;box.onchange=()=>{Yt.ai=box.checked?1:0;pt();Uf()};label.append(box,"允许从小屋呼叫搭档");info.append(label)}
  e.append(info)
-})(),ei.aru&&e.append(Be("p","mute",ei.ask?R.boss.n?Fi(`叫过{P} ${R.boss.n} 次，接上 ${R.boss.ok} 次，上一次 ${R.boss.sec||0} 秒。`):Fi("还没叫过{P}。"):"当前未启用呼叫，内置剧情照常玩。"));e.append(Be("p","mute eggFoot","口袋蛋小屋 · b46.57 · " + (ei.aru?"Aru":"网页") + "")),So("设置",e)}function A7(e,t){if(Yt.base||Yt.off){t.textContent="请先退出试玩，再导入存档。";return}if(!String(e??"").trim()){t.textContent="请先粘贴要导入的存档。";return}let a=q3(e);if(a.err){t.textContent=a.err;return}if(a.tag==="B"){let d=kl(a.data,Ae());if(!d){t.textContent="这份存档读不出来。";return}let p=Be("div","prow");p.append(Pa("确认替换",()=>tE(d)),Pa("取消",Uf)),So("迁入",Be("p","",`住户 ${ut(d).map(c=>c.name||Ot[c.id].model).join("、")}，图鉴 ${d.album.length}，信 ${d.mail.length} 封。确认后会替换现在的住户和进度。建议先导出当前存档。`),p);return}let n=W3(a.data);if(!n){t.textContent="旧存档读不出来。";return}let i=n.now.stage==="adult",o=i?2:3,r=new Set(i||n.now.stage!=="away"?[n.now.id]:[]),s=n.gone.filter(d=>!r.has(d.id)&&r.add(d.id)),l=new Set(s.slice(0,o).map(d=>d.g)),f=Be("div","rows"),u=()=>{f.replaceChildren(...s.map(d=>{let p=Be("label","row"),c=Be("input");c.type="checkbox",c.checked=l.has(d.g),c.disabled=!c.checked&&l.size>=o,c.onchange=()=>{c.checked?l.add(d.g):l.delete(d.g),u()};let g=Be("div");return g.append(Be("strong","",d.name||Ot[d.id].model),Be("small","",Ot[d.id].model)),p.append(c,Bh(d.id),g),p}))};u();let h=Be("div","prow");h.append(Pa("确认替换",()=>{let d=H3(n,[...l],Ae());if(!d){sn("至少叫一只回来住。");return}tE(d)}),Pa("取消",Uf)),So("旧口袋蛋迁入",Be("p","",(i?`${n.now.name||Ot[n.now.id].model} 先住一间。`:n.now.stage==="away"?"":"小的住婴儿房。")+`空着的卧室，从养过的里叫回来，最多 ${o} 只。空着也行，留给下一只长大的。`),f,Be("p","mute",`图鉴 ${n.album.length}，明信片 ${n.mail.length} 张，名字，都一起来。原存档文字会保留，确认后将替换当前小屋。`),h)}function tE(e){for(let t of R.hear)e.heard.includes(t.id)||e.hear.push(t);for(let t of["got","heard"])e[t]=[...new Set([...e[t],...R[t]])];e.city=R.city,e.me=e.me||R.me,e.you=e.you||R.you,e.ai=e.ai||R.ai,e.asked=e.asked||R.asked,e.visits=[...new Set([...e.visits,...R.visits])].slice(-40),R=e,bn=null,pt(),Ba.close(),zh(),R.asks=[],U.clear(new Set),pn(),U.focus("top"),sn("搬好了。"),setTimeout(()=>{U.near()==="top"&&!U.cameraTouched&&!Cine.locked&&U.focus(null),R.asked||M4()},4200)}la("photo").onclick=()=>{!Lt&&!Ka&&zf.take()};la("shoot").onclick=()=>zf.press(1);la("unshoot").onclick=()=>zf.press(0);Ba.addEventListener("close",()=>{let e=_x;_x=null,e?.()});la("throw").onclick=()=>{!Lt&&!Ka&&rs.throwSheet()};la("mail").onclick=P1;la("book").onclick=x4;la("set").onclick=Uf;var Bf=()=>{let[e,t]=dh[R.pace];return e+Math.random()*(t-e)},Vg=new Map,aE=0,Zi=0,nE=0,iE=0,oE=new Set;function pz(e){if(bt?.tag!=="meal"||e<iE)return;iE=e+6.5;let t=R.meals[ka(Ae(),bt.mealId)],a=ka(Ae(),bt.mealId);if(!t)return;let n=ut(R).filter(r=>!oE.has(a+r.g)&&!R.asks.some(s=>s.status==="open"&&s.who===r.g)&&(t.burnt||Mr(r.id,t.dish))),i=n[Math.floor(Math.random()*n.length)];if(!i)return;oE.add(a+i.g);let o=je(i.id);Pe(i.g,(t.burnt?sd:Mr(i.id,t.dish)>0?od:rd)[o],3)}var nextHomeLine=0;
+})(),ei.aru&&e.append(Be("p","mute",ei.ask?R.boss.n?Fi(`叫过{P} ${R.boss.n} 次，接上 ${R.boss.ok} 次，上一次 ${R.boss.sec||0} 秒。`):Fi("还没叫过{P}。"):"当前未启用呼叫，内置剧情照常玩。"));e.append(Be("p","mute eggFoot","口袋蛋小屋 · b46.58 · " + (ei.aru?"Aru":"网页") + "")),So("设置",e)}function A7(e,t){if(Yt.base||Yt.off){t.textContent="请先退出试玩，再导入存档。";return}if(!String(e??"").trim()){t.textContent="请先粘贴要导入的存档。";return}let a=q3(e);if(a.err){t.textContent=a.err;return}if(a.tag==="B"){let d=kl(a.data,Ae());if(!d){t.textContent="这份存档读不出来。";return}let p=Be("div","prow");p.append(Pa("确认替换",()=>tE(d)),Pa("取消",Uf)),So("迁入",Be("p","",`住户 ${ut(d).map(c=>c.name||Ot[c.id].model).join("、")}，图鉴 ${d.album.length}，信 ${d.mail.length} 封。确认后会替换现在的住户和进度。建议先导出当前存档。`),p);return}let n=W3(a.data);if(!n){t.textContent="旧存档读不出来。";return}let i=n.now.stage==="adult",o=i?2:3,r=new Set(i||n.now.stage!=="away"?[n.now.id]:[]),s=n.gone.filter(d=>!r.has(d.id)&&r.add(d.id)),l=new Set(s.slice(0,o).map(d=>d.g)),f=Be("div","rows"),u=()=>{f.replaceChildren(...s.map(d=>{let p=Be("label","row"),c=Be("input");c.type="checkbox",c.checked=l.has(d.g),c.disabled=!c.checked&&l.size>=o,c.onchange=()=>{c.checked?l.add(d.g):l.delete(d.g),u()};let g=Be("div");return g.append(Be("strong","",d.name||Ot[d.id].model),Be("small","",Ot[d.id].model)),p.append(c,Bh(d.id),g),p}))};u();let h=Be("div","prow");h.append(Pa("确认替换",()=>{let d=H3(n,[...l],Ae());if(!d){sn("至少叫一只回来住。");return}tE(d)}),Pa("取消",Uf)),So("旧口袋蛋迁入",Be("p","",(i?`${n.now.name||Ot[n.now.id].model} 先住一间。`:n.now.stage==="away"?"":"小的住婴儿房。")+`空着的卧室，从养过的里叫回来，最多 ${o} 只。空着也行，留给下一只长大的。`),f,Be("p","mute",`图鉴 ${n.album.length}，明信片 ${n.mail.length} 张，名字，都一起来。原存档文字会保留，确认后将替换当前小屋。`),h)}function tE(e){for(let t of R.hear)e.heard.includes(t.id)||e.hear.push(t);for(let t of["got","heard"])e[t]=[...new Set([...e[t],...R[t]])];e.city=R.city,e.me=e.me||R.me,e.you=e.you||R.you,e.ai=e.ai||R.ai,e.asked=e.asked||R.asked,e.visits=[...new Set([...e.visits,...R.visits])].slice(-40),R=e,bn=null,pt(),Ba.close(),zh(),R.asks=[],U.clear(new Set),pn(),U.focus("top"),sn("搬好了。"),setTimeout(()=>{U.near()==="top"&&!U.cameraTouched&&!Cine.locked&&U.focus(null),R.asked||M4()},4200)}la("photo").onclick=()=>{!Lt&&!Ka&&zf.take()};la("shoot").onclick=()=>zf.press(1);la("unshoot").onclick=()=>zf.press(0);Ba.addEventListener("close",()=>{let e=_x;_x=null,e?.()});la("throw").onclick=()=>{!Lt&&!Ka&&rs.throwSheet()};la("mail").onclick=P1;la("book").onclick=x4;la("set").onclick=Uf;var Bf=()=>{let[e,t]=dh[R.pace];return e+Math.random()*(t-e)},Vg=new Map,aE=0,Zi=0,nE=0,iE=0,oE=new Set;function pz(e){if(bt?.tag!=="meal"||e<iE)return;iE=e+6.5;let t=R.meals[ka(Ae(),bt.mealId)],a=ka(Ae(),bt.mealId);if(!t)return;let n=ut(R).filter(r=>!oE.has(a+r.g)&&!R.asks.some(s=>s.status==="open"&&s.who===r.g)&&(t.burnt||Mr(r.id,t.dish))),i=n[Math.floor(Math.random()*n.length)];if(!i)return;oE.add(a+i.g);let o=je(i.id);Pe(i.g,(t.burnt?sd:Mr(i.id,t.dish)>0?od:rd)[o],3)}var nextHomeLine=0;
 function E7(e){
  if(bt&&!Lt&&!dn&&!Di&&(e>=nextHomeLine||Math.floor(Ae()/(Yt.off?1000:60000))!==lastHomeTick)){
   nextHomeLine=e+(En ? .35 : 2);updateHomeLine(bt)
