@@ -354,7 +354,7 @@ html,body{margin:0;background:#fffaf1}
  }
 })();
 </script>
-<script>(()=>{const V='b46.62',$=i=>document.getElementById(i),txt=e=>String(e&&(e.message||e.reason&&(e.reason.message||e.reason))||e||'').slice(0,160)+(e&&e.stack?' @'+String(e.stack).split('\n').slice(0,2).join(' ').replace(/https?:[^\s)]*\//g,'').slice(0,90):'');
+<script>(()=>{const V='b46.63',$=i=>document.getElementById(i),txt=e=>String(e&&(e.message||e.reason&&(e.reason.message||e.reason))||e||'').slice(0,160)+(e&&e.stack?' @'+String(e.stack).split('\n').slice(0,2).join(' ').replace(/https?:[^\s)]*\//g,'').slice(0,90):'');
 window.__oops=(what,e)=>{let d=$('oops');if(!d){d=document.createElement('div');d.id='oops';d.onclick=()=>d.remove();document.body.append(d);}const l=what+(e?'：'+txt(e):'')+'  '+V;if(!d.textContent.includes(l))d.textContent+=(d.textContent?'\n':'')+l;};
 const dead=e=>{const m=$('msg');if(m&&!m.dataset.x){m.dataset.x=1;m.textContent='没能进屋，存档没动。\n'+txt(e)+'  '+V;}};
 addEventListener('error',e=>dead(e.error||e));addEventListener('unhandledrejection',e=>dead(e.reason||e));
@@ -6973,8 +6973,11 @@ const Cine=(()=>{
   if(s.kind==="mirror"&&U.vanityStill())return;
   const walking=q=>!!(q.to||q.trip||q.fall);
   const moving=walking(p);
-  if(moving)s.rest=null;else s.rest??=now;
-  if(!s.job&&!s.owner&&(!moving&&(!s.ride||En!==s.ride)&&now-s.rest>(s.ride?1.6:3.4)||elapsed>55)){
+  // A selected speaker can be stationary through several exchanges.
+  const speaking=s.kind==="pet"&&(Ka||s.cast.some(id=>Vn.get(id)?.end>now||
+    Qt&&(String(Qt.x)===id||String(Qt.y)===id)));
+  if(moving||speaking)s.rest=null;else s.rest??=now;
+  if(!s.job&&!s.owner&&!speaking&&(!moving&&(!s.ride||En!==s.ride)&&now-s.rest>(s.ride?1.6:3.4)||elapsed>55)){
    shot=null;return
   }
   const v=p.g.position;
@@ -7439,9 +7442,32 @@ function homeFraming(){
  }
  return {h,y,pitch,lens};
 }
-let k2=0,B4=0,Xh=2.5;function B7(){let E=e.clientWidth,N=e.clientHeight;if(!E||!N)return;E===k2&&N===B4||(k2=E,B4=N,n.setPixelRatio(Math.min(devicePixelRatio||1,Xh,Math.max(1,Math.sqrt(1260000/(E*N))))),n.setSize(E,N,!1),o.aspect=E/N,o.updateProjectionMatrix(),xn?.free?(xn.w=xn.h*F7(),Pc()):oa==null?syncHomeFraming():xn&&Pc())}function directCamera(){
+let k2=0,B4=0,Xh=2.5;function B7(){let E=e.clientWidth,N=e.clientHeight;if(!E||!N)return;E===k2&&N===B4||(k2=E,B4=N,n.setPixelRatio(Math.min(devicePixelRatio||1,Xh,Math.max(1,Math.sqrt(1260000/(E*N))))),n.setSize(E,N,!1),o.aspect=E/N,o.updateProjectionMatrix(),xn?.free?(xn.w=xn.h*F7(),Pc()):oa==null?syncHomeFraming():xn&&Pc())}// The watch belongs to this view only. A fresh room tap starts unarmed.
+function roomExit(){
+ if(!xn||typeof oa!=="number"||!Zn[oa]||xn.free||Cc||co.size||pocketCamera?.active)return;
+ if(xn.watchAt>_a)return;
+ xn.watchAt=_a+.1;
+ const room=Zn[oa],floor=Xt[room.f],left=K(room.x);
+ let incoming=false;
+ for(const pet of G.values()){
+  if(!pet.on||pet.hang)continue;
+  if(pet.to?.room===oa)incoming=true;
+  if(!pet.g.visible||pet.trip?.hid)continue;
+  const v=pet.g.position;
+  const here=pet.to? v.x>=left-2&&v.x<=left+room.w+2&&v.y>=floor-6&&v.y<floor+room.h&&v.z<70
+                   : pet.pos?.room===oa;
+  if(here){xn.occupied=true;xn.emptySince=null;return}
+ }
+ if(!xn.occupied)return;
+ if(incoming||Cine.locked||Ka||Lt||Di||Ba.open||homeFilm.active||oa===6&&js==="tv"&&Z.tv!=="off"){
+  xn.emptySince=null;return
+ }
+ xn.emptySince??=_a;
+ if(_a-xn.emptySince>=.55)S2(null)
+}
+function directCamera(){
  if(wn)return;
- const pose=Cine.frame(_a);if(!pose)return;
+ const pose=Cine.frame(_a);if(!pose){roomExit();return}
  if(pose.overview){
   if(oa!==null||xn!==null){
    I4=_a;oa=null;js="full";To=1;Cc=false;xn=null;
@@ -7452,7 +7478,7 @@ let k2=0,B4=0,Xh=2.5;function B7(){let E=e.clientWidth,N=e.clientHeight;if(!E||!
  const {room,moving,...target}=pose;
  if(oa!==room||!xn?.follow){
   if(oa!==room)I4=_a;
-  oa=room;js="full";To=1;Cc=false;xn={follow:true};a?.(room)
+  oa=room;js="full";To=1;Cc=false;xn={follow:true,occupied:true};a?.(room)
  }
  if((room===5||room===7)&&!moving){
   const atSink=G.get(Cine.active?.cast[0])?.spot==="wash";
@@ -8100,7 +8126,7 @@ async function Fx(){
  function snapshot(s){
   const names=ut(s).map(p=>({name:Vt(s,p),model:Ot[p.id]?.model}));
   const gifts=Object.keys({...Pi,...ii}).filter(k=>Object.hasOwn(ii,k)?s.crib&&!s.toys.some(x=>x.k===k):!s.item).map(k=>({id:k,label:Pi[k]||ii[k]}));
-  return {at:Date.now(),version:"b46.62",fastForward:!!Yt.off,people:names,
+  return {at:Date.now(),version:"b46.63",fastForward:!!Yt.off,people:names,
    nursery:s.crib?.stage==="egg"?"蛋":s.crib?.stage==="baby"?"幼崽":null,
    activity:Fk[bt?.tag]||"日常",weather:({clear:"晴",cloudy:"多云",rain:"雨",snow:"雪"})[Sa]||"",
    recent:s.news.slice(-6).map(x=>({at:x.at,text:String(x.t||"").slice(0,100)})),
@@ -8545,7 +8571,7 @@ function updateHomeLine(e){
 function pn(){!Lt&&!dn&&Nh(R1())}function hE(){let e=wc(R,Ae()),t=la("do");t.hidden=!e||!!Lt,t.textContent={hatch:"蛋要破壳了",grow:"小家伙要长大了",choose:"商量去留"}[e]||"",t.onclick=()=>e==="hatch"?b4():e==="grow"?l7():v4()}var Dh=()=>{let e=wg(R)>0;la("mail").classList.toggle("dot",e),la("mail").setAttribute("aria-label",e?"信箱，有新信":"信箱")},zs=la("over"),Vn=new Map,d1=new Map,Ll=new Set,mB=()=>Lt?"r"+lE:bt?.tag==="meeting"?"m":"",dE=(e,t)=>{let a=Array.from(t).length;return!!e&&a>1&&a<=30&&!/[？?]/.test(t)&&!/^(Zzz|……|[咕噗呀呜嗯哦啊]+[。！…]*$)/.test(t)&&!t.includes(e.replace(/[，,、。！!？?]+$/,""))&&!(/[，,、]$/.test(e)&&/^(好[，！]|好好|其实|依我|严格|总之|各位|先|快|等一下|让我)/.test(t))};function gB(e,t){let a=Ie(R,+e);if(!a||e==="b"||e==="v")return t;let n=bo(a),i=d1.get(e)||{n:2,sc:""},o=mB(),r=Ll.has(e);return!dE(n,t)||o&&i.sc===o||!r&&(i.n<1||Math.random()>(i.n<2?.3:i.n<4?.46:.8))?(i.n++,d1.set(e,i),t):(i.n=0,i.sc=o,d1.set(e,i),Ll.delete(e),bg(a,t))}var pE=-9,mE=-9,Ph=null,Zg=()=>la("toast").classList.contains("on"),bB=()=>Zg()||!nr.hidden&&!Vn.size,yB=(e,t)=>t||Lt||Qi===e||U.clock()-mE<3||[...An.values()].some(a=>a.ks.some(n=>ot(n)===e))||Qt?.l&&[Qt.x,Qt.y].includes(+e),M1=()=>{for(let e of Vn.values())e.n.remove();Vn.clear()};function vB(e){let t=la("now"),a=/^(\S+)(.*)$/s.exec(e),n=a?.[1]??e,i=(a?.[2]??"").trim();t.dataset.t!==e&&(t.dataset.t=e,t.replaceChildren(Be("span","",n),Be("span","what",i)))}function Pe(e,t,a=1.8,n){if(e=ot(e),bB()&&!yB(e,n))return;if(Zg()){if(U.clock()-pE<1.6&&!Lt)return;g7()}if(!n){let o=gB(e,t);o!==t&&(a+=.12*(o.length-t.length)),t=o}let i=Vn.get(e);i||(i={n:Be("div","say")},zs.append(i.n),Vn.set(e,i)),i.n.textContent=ik(t),i.end=U.clock()+a,i.n.classList.remove("in"),i.n.offsetWidth,i.n.classList.add("in"),l2(e,t)}var gE={sulk:"stern",stern:"stern",spat:"spat",urgent:"spat",cry:"sad",sigh:"sigh",cheer:"giggle",giggle:"giggle",hop:"giggle",peek:"hush",mutter:"mutter",daze:"daze",avert:"stern"};function l2(e,t,a){if(/^[Zz…。.\s]*$/.test(t))return 0;let n=e==="b"?R.crib?.id:Za(ot(e)),i=U.cast.get(ot(e)),o=U.near();return!n||n==="egg"||!Ot[n]?0:ia.say(e==="b"?Ni(R):je(n),n,t,gE[i?.act]||"plain",a??(o==null?.4:Fa(e)===o||typeof o=="string"?1:.2))}var NA={mail:"说有信",call:"想开会",heard:"听见了什么",told:"带了话来",happy:"有趣事",secret:"有悄悄话",feud:"在吵架",want:"想约人",cook:"问你做什么菜",rps:"想猜拳",dream:"在做梦",wish:"有话说",miss:"说有人好久没来了",guess:"听说了什么",rumor:"在传一件事",split:"在争一件事",item:"在琢磨那件小物",topic:"想找谁聊天",rule:"想问你喜欢哪个",agenda:"缺个议题",you:"有话问你",gone:"想起谁了",fest:"有话说"},Dn=e=>U.cast.has(ot(e))&&!["sleep","feed","nap"].includes(U.cast.get(ot(e)).act),DA=new Set,Ki=new Map,ti=e=>e.status==="open",wB=e=>e.id==="dream"?e.go():e.bring?r7(e):wE(e);function FA(e,t){let a=e,n=1/0;if(t?.clientX)for(let i of[...Ki.values(),...Nf()?[{a:Nf(),who:Nf().about}]:[]]){let o=U.signOf(ot(i.who??i.a.who));if(!o)continue;let r=Math.hypot(o[0]-t.clientX,o[1]-t.clientY);r<n&&(n=r,a=i.a)}wB(a)}var Nf=()=>R.feud&&R.asks.find(e=>e.type==="feud"&&ti(e)),UA=e=>!e.on||vr[bt?.cast?.[e.who]?.act]===vr[e.on];function tn(){!Lt&&!Ka&&!ir&&R.asks.some(n=>ti(n)&&!UA(n))&&(R.asks=R.asks.filter(n=>!ti(n)||UA(n)));let e=Lt||dn||Ka?[]:[...R.asks.filter(n=>ti(n)&&!n.writing&&Dn(n.who)),...o7()],t=new Set(e.map(n=>n.id));Ki.has("dream")&&!Lt&&!dn&&!Ka&&bt?.tag==="night"&&t.add("dream");for(let[n,i]of Ki)t.has(n)||(i.n.remove(),Ki.delete(n));for(let n of e)if(!Ki.has(n.id)){let i=Pa("",o=>FA(n,o),"mark");i.setAttribute("aria-label",da(n.who)+NA[n.type]),zs.append(i),Ki.set(n.id,{n:i,a:n}),DA.has(n.id)||(DA.add(n.id),ia("pop"),l2(n.who,"喂喂",.4),U.look(ot(n.who),1.6,0))}let a=Nf();if(!a)la("twin")?.remove();else if(!la("twin")&&!Lt&&U.cast.has(ot(a.about))&&Ki.get(a.id)){let n=Pa("",i=>FA(a,i),"mark");n.id="twin",n.setAttribute("aria-label",da(a.about)+NA.feud),zs.append(n)}(Lt||dn||Ka)&&la("twin")?.remove()}var Wx=new Map,BA=null;function xB(){let e=new Map,t=(n,i)=>{n=ot(n),e.has(n)||e.set(n,i)};for(let n of Ki.values())t(n.a.who,n.a.type||"dream");let a=la("twin")&&Nf();if(a&&t(a.about,"feud"),!as.hidden){let n=Zx();n!=null&&t(n,"chat")}rn&&t(rn.x.cast[Math.min(1,rn.x.cast.length-1)],"stage"),a2!=null&&!Lt&&!Ka&&!dn&&t(a2,"hush");for(let n of Wx.keys())e.has(n)||(U.setSign(n,null),Wx.delete(n));for(let[n,i]of e)U.setSign(n,i),Wx.set(n,i)}var Zx=()=>Qt?Qt.turn?Qt.x:Qt.y:Hn?.who;U.onKnock((e,t)=>{let a=U.near();if(a!==t&&a!=="top")return;ia("knock");let n=[...U.cast].find(([i,o])=>i!==e&&!o.to&&!o.trip&&o.act!=="sleep"&&o.pos?.room===t&&/^(host|room|read|back|jig)/.test(o.spot||""));n&&a===t&&!dn&&!Vn.has(n[0])&&Pe(n[0],"请进。",1.2)});// Optional close-up captions. Read live actions, never move actors or take control of the camera.
 const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>{
  const node=la("caption28");
- const acts={bask:"晒太阳",brew:"泡咖啡",fold:"叠被子",walk:"散步",lap:"跑圈",mind:"看着宝宝",avert:"转过身",shove:"推秋千",papermat:"看报纸",sneak:"偷偷看",album:"翻相册",blocks:"搭积木",seesaw:"玩跷跷板",play:"玩耍",joy:"玩得开心",giggle:"偷笑",daze:"发愣",mutter:"嘀咕",sigh:"叹气",wave:"打招呼",splash:"玩水",urgent:"急着上厕所",nibble:"吃点心",air:"晒被子",cook:"掌勺",chop:"切菜",rinse:"洗菜",dish:"洗碗",reach:"取食材",eat:"吃饭",tv:"看电视",game:"打游戏",cards:"打牌",chess:"下棋",talk:"聊天",listen:"听大家说话",sleep:"睡觉",nap:"打盹",feed:"喂奶",nappy:"换尿布",push:"推婴儿车",sit:"坐着歇会儿",read:"看书",browse:"挑书",bath:"泡澡",toilet:"上厕所",brush:"刷牙",admire:"照镜子",dip:"玩水",sip:"喝一口",cheer:"欢呼",dance:"跳舞",tune:"听歌",natter:"聊天",secret:"说悄悄话",lookup:"抬头看",ear:"侧耳听",sing:"唱歌",run:"跑步",ball:"玩球",swing:"荡秋千",rock:"玩跷跷板",slide:"滑滑梯",hang:"晾衣服",snow:"堆雪人",stars:"看星星",cry:"哭鼻子",hold:"抱着宝宝",munch:"吃零食",lunch:"吃午饭",rest:"休息",listenTV:"看电视",toast:"举杯",sulk:"闹别扭",water:"浇水",baby:"玩耍",look:"张望",peek:"探头看",remote:"选节目",doze:"打瞌睡",wait:"等一等",toss:"扔雪球",clap:"鼓掌",yoga:"做瑜伽",gaze:"看星星",idle:"发呆"};
+ const acts={bask:"晒太阳",brew:"泡咖啡",fold:"叠被子",walk:"散步",lap:"跑圈",mind:"看着宝宝",avert:"转过身",shove:"推秋千",papermat:"看报纸",sneak:"偷偷看",album:"翻相册",blocks:"搭积木",seesaw:"玩跷跷板",play:"玩耍",joy:"玩得开心",giggle:"偷笑",daze:"发愣",mutter:"嘀咕",sigh:"叹气",wave:"打招呼",splash:"玩水",urgent:"急着上厕所",nibble:"吃点心",air:"晒被子",cook:"掌勺",chop:"切菜",rinse:"洗菜",dish:"洗碗",reach:"取食材",eat:"吃饭",tv:"看电视",game:"打游戏",cards:"打牌",chess:"下棋",talk:"聊天",listen:"侧耳听",sleep:"睡觉",nap:"打盹",feed:"喂奶",nappy:"换尿布",push:"推婴儿车",sit:"坐着歇会儿",read:"看书",browse:"挑书",bath:"泡澡",toilet:"上厕所",brush:"刷牙",admire:"照镜子",dip:"玩水",sip:"喝一口",cheer:"欢呼",dance:"跳舞",tune:"听歌",natter:"聊天",secret:"说悄悄话",lookup:"抬头看",ear:"侧耳听",sing:"唱歌",run:"跑步",ball:"玩球",swing:"荡秋千",rock:"玩跷跷板",slide:"滑滑梯",hang:"晾衣服",snow:"堆雪人",stars:"看星星",cry:"哭鼻子",hold:"抱着宝宝",munch:"吃零食",lunch:"吃午饭",rest:"休息",listenTV:"看电视",toast:"举杯",sulk:"闹别扭",water:"浇水",baby:"玩耍",look:"张望",peek:"探头看",remote:"选节目",doze:"打瞌睡",wait:"等一等",toss:"扔雪球",clap:"鼓掌",yoga:"做瑜伽",gaze:"看星星",idle:"发呆"};
  const meals={b:"早饭",l:"午饭",d:"晚饭"};
  let next=-1,signature="";
  function read(){
@@ -8614,9 +8640,20 @@ const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>
    const peers=all.filter(q=>q!==r&&q.here===r.here&&!q.p.to&&!q.p.trip&&!q.p.hang);
    const has=(...actions)=>peers.some(q=>actions.includes(q.action));
    const act=r.action;
+   const describe=(q,verb,what,short)=>{
+    const named=verb+nameOf(q)+what;
+    return Array.from(named).length<=6?named:short
+   };
+   const listen=()=>{
+    if(has("tune","sing"))return "听歌";
+    const talkers=peers.filter(q=>["talk","natter"].includes(q.action)||Vn.has(q.id));
+    if(talkers.length>1||talkers.length&&peers.some(q=>q.action==="listen"))return "听大家聊天";
+    if(talkers.length)return describe(talkers[0],"听","说话","听伙伴说话");
+    return "侧耳听"
+   };
    if(act==="wait")return r.p.spot==="stop"?"等车":"等伙伴";
    if(act==="ear"||act==="peek"&&has("secret","talk","natter"))return "偷听";
-   if(act==="listen")return has("tune","sing")?"听歌":"听大家说话";
+   if(act==="listen")return listen();
    if(act==="idle"||act==="sit"||act==="look"||act==="watch"||act==="peek"||!act){
     if(has("game"))return "看打游戏";
     if(has("cards"))return "看打牌";
@@ -8624,11 +8661,15 @@ const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>
     if(has("dance"))return "看跳舞";
     if(has("tv","remote","listenTV"))return "看电视";
     if(has("secret"))return act==="peek"?"偷听":"侧耳听";
-    if(has("talk","natter"))return "听大家聊天";
+    if(has("talk","natter"))return listen();
     if(has("tune","sing"))return "听歌";
     if(has("cook","chop","brew","rinse"))return "看做饭";
-    if(has("seesaw","rock","swing","ball","slide","toss","splash"))return "看大家玩";
-    if(has("baby","play"))return "看伙伴玩";
+    const playing=peers.filter(q=>["seesaw","rock","swing","ball","slide","toss","splash","baby","play","blocks"].includes(q.action));
+    if(playing.length>1)return "看大家玩";
+    if(playing.length){
+     const player=playing[0],what=acts[player.action];
+     return describe(player,"看",what,"看"+what)
+    }
     if(act==="watch")return "四处张望";
     if(act==="idle"&&r.p.opt?.sit)return "坐着发呆"
    }
@@ -8640,7 +8681,7 @@ const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>
     if(trip.out&&r.id===ot(trip.out.g))return trip.boarding?"上车":trip.station?"等车":"准备出门";
     return trip.here?"留下来住":trip.arrived?"回家":r.p.spot==="off"||r.p.to?"下车":"回家啦"
    }
-   if(Cine.meeting&&players?.includes(r.id))return p.to||p.trip?"来开会":U.W.familyVotes?.[r.id]||(U.W.familyVotes?"等投票":Vn.has(r.id)?"发言中":"听大家说");
+   if(Cine.meeting&&players?.includes(r.id))return p.to||p.trip?"来开会":U.W.familyVotes?.[r.id]||(U.W.familyVotes?"等投票":Vn.has(r.id)?"发言中":"听发言");
    if(r.action==="watchDance")return p.to||p.trip?"来看跳舞":"坐在床上看";
    if(p.serving&&p.to)return "端菜上桌";
    if(p.to||p.trip&&!p.trip.hid)return meal&&tag==="meal"?"来吃饭":"在路上";
@@ -8656,10 +8697,13 @@ const scenePreview=new URLSearchParams(location.search).get("scene")!=="0"?(()=>
    if(meal&&tag==="meal")return r.action==="eat"?"吃"+dinner:r.action==="baby"?"等喂饭":nearbyRole(r);
    return nearbyRole(r)
   }
+  function nameOf(r){
+   const saved=trip?.out&&r.id===ot(trip.out.g)?trip.out:r.id==="b"?R.crib:r.id==="v"?R.guest:Ie(R,+r.id);
+   return petNickname(r.p.id,saved?.name)
+  }
   const people=rows.map(r=>{
    const model=Ot[r.p.id]?.model||(r.p.id==="drop"?"GPT 幼崽":"Claude 幼崽");
-   const saved=trip?.out&&r.id===ot(trip.out.g)?trip.out:r.id==="b"?R.crib:r.id==="v"?R.guest:Ie(R,+r.id);
-   const name=petNickname(r.p.id,saved?.name);
+   const name=nameOf(r);
    return {id:r.id,avatar:r.p.id,model,name,role:role(r)}
   });
   if(!title){
@@ -9290,7 +9334,7 @@ sel.disabled=!r;o.append(month,day);update();e.append(o,hint,Be("h3","","小屋�
  info.append(Be("summary","","和 Aru 搭档一起玩"),Be("p","mute",ei.aru?"请在 Aru 应用设置的「能力」里连接协作者对话，并按需在「应用动作」允许工具。点电话看近况，捞起愿望再委托。快进时暂停协作者互动。":"网页使用预设回应。把云端卡导入 Aru 后，可连接协作者对话。"));
  if(ei.aru){const label=Be("label","check"),box=Be("input");box.type="checkbox";box.checked=!!Yt.ai;box.onchange=()=>{Yt.ai=box.checked?1:0;pt();Uf()};label.append(box,"允许从小屋呼叫搭档");info.append(label)}
  e.append(info)
-})(),ei.aru&&e.append(Be("p","mute",ei.ask?R.boss.n?Fi(`叫过{P} ${R.boss.n} 次，接上 ${R.boss.ok} 次，上一次 ${R.boss.sec||0} 秒。`):Fi("还没叫过{P}。"):"当前未启用呼叫，内置剧情照常玩。"));e.append(Be("p","mute eggFoot","口袋蛋小屋 · b46.62 · " + (ei.aru?"Aru":"网页") + "")),So("设置",e)}function A7(e,t){if(Yt.base||Yt.off){t.textContent="请先退出试玩，再导入存档。";return}if(!String(e??"").trim()){t.textContent="请先粘贴要导入的存档。";return}let a=q3(e);if(a.err){t.textContent=a.err;return}if(a.tag==="B"){let d=kl(a.data,Ae());if(!d){t.textContent="这份存档读不出来。";return}let p=Be("div","prow");p.append(Pa("确认替换",()=>tE(d)),Pa("取消",Uf)),So("迁入",Be("p","",`住户 ${ut(d).map(c=>c.name||Ot[c.id].model).join("、")}，图鉴 ${d.album.length}，信 ${d.mail.length} 封。确认后会替换现在的住户和进度。建议先导出当前存档。`),p);return}let n=W3(a.data);if(!n){t.textContent="旧存档读不出来。";return}let i=n.now.stage==="adult",o=i?2:3,r=new Set(i||n.now.stage!=="away"?[n.now.id]:[]),s=n.gone.filter(d=>!r.has(d.id)&&r.add(d.id)),l=new Set(s.slice(0,o).map(d=>d.g)),f=Be("div","rows"),u=()=>{f.replaceChildren(...s.map(d=>{let p=Be("label","row"),c=Be("input");c.type="checkbox",c.checked=l.has(d.g),c.disabled=!c.checked&&l.size>=o,c.onchange=()=>{c.checked?l.add(d.g):l.delete(d.g),u()};let g=Be("div");return g.append(Be("strong","",d.name||Ot[d.id].model),Be("small","",Ot[d.id].model)),p.append(c,Bh(d.id),g),p}))};u();let h=Be("div","prow");h.append(Pa("确认替换",()=>{let d=H3(n,[...l],Ae());if(!d){sn("至少叫一只回来住。");return}tE(d)}),Pa("取消",Uf)),So("旧口袋蛋迁入",Be("p","",(i?`${n.now.name||Ot[n.now.id].model} 先住一间。`:n.now.stage==="away"?"":"小的住婴儿房。")+`空着的卧室，从养过的里叫回来，最多 ${o} 只。空着也行，留给下一只长大的。`),f,Be("p","mute",`图鉴 ${n.album.length}，明信片 ${n.mail.length} 张，名字，都一起来。原存档文字会保留，确认后将替换当前小屋。`),h)}function tE(e){for(let t of R.hear)e.heard.includes(t.id)||e.hear.push(t);for(let t of["got","heard"])e[t]=[...new Set([...e[t],...R[t]])];e.city=R.city,e.me=e.me||R.me,e.you=e.you||R.you,e.ai=e.ai||R.ai,e.asked=e.asked||R.asked,e.visits=[...new Set([...e.visits,...R.visits])].slice(-40),R=e,bn=null,pt(),Ba.close(),zh(),R.asks=[],U.clear(new Set),pn(),U.focus("top"),sn("搬好了。"),setTimeout(()=>{U.near()==="top"&&!U.cameraTouched&&!Cine.locked&&U.focus(null),R.asked||M4()},4200)}// Keep full-resolution photos out of the house save and the AI's view.
+})(),ei.aru&&e.append(Be("p","mute",ei.ask?R.boss.n?Fi(`叫过{P} ${R.boss.n} 次，接上 ${R.boss.ok} 次，上一次 ${R.boss.sec||0} 秒。`):Fi("还没叫过{P}。"):"当前未启用呼叫，内置剧情照常玩。"));e.append(Be("p","mute eggFoot","口袋蛋小屋 · b46.63 · " + (ei.aru?"Aru":"网页") + "")),So("设置",e)}function A7(e,t){if(Yt.base||Yt.off){t.textContent="请先退出试玩，再导入存档。";return}if(!String(e??"").trim()){t.textContent="请先粘贴要导入的存档。";return}let a=q3(e);if(a.err){t.textContent=a.err;return}if(a.tag==="B"){let d=kl(a.data,Ae());if(!d){t.textContent="这份存档读不出来。";return}let p=Be("div","prow");p.append(Pa("确认替换",()=>tE(d)),Pa("取消",Uf)),So("迁入",Be("p","",`住户 ${ut(d).map(c=>c.name||Ot[c.id].model).join("、")}，图鉴 ${d.album.length}，信 ${d.mail.length} 封。确认后会替换现在的住户和进度。建议先导出当前存档。`),p);return}let n=W3(a.data);if(!n){t.textContent="旧存档读不出来。";return}let i=n.now.stage==="adult",o=i?2:3,r=new Set(i||n.now.stage!=="away"?[n.now.id]:[]),s=n.gone.filter(d=>!r.has(d.id)&&r.add(d.id)),l=new Set(s.slice(0,o).map(d=>d.g)),f=Be("div","rows"),u=()=>{f.replaceChildren(...s.map(d=>{let p=Be("label","row"),c=Be("input");c.type="checkbox",c.checked=l.has(d.g),c.disabled=!c.checked&&l.size>=o,c.onchange=()=>{c.checked?l.add(d.g):l.delete(d.g),u()};let g=Be("div");return g.append(Be("strong","",d.name||Ot[d.id].model),Be("small","",Ot[d.id].model)),p.append(c,Bh(d.id),g),p}))};u();let h=Be("div","prow");h.append(Pa("确认替换",()=>{let d=H3(n,[...l],Ae());if(!d){sn("至少叫一只回来住。");return}tE(d)}),Pa("取消",Uf)),So("旧口袋蛋迁入",Be("p","",(i?`${n.now.name||Ot[n.now.id].model} 先住一间。`:n.now.stage==="away"?"":"小的住婴儿房。")+`空着的卧室，从养过的里叫回来，最多 ${o} 只。空着也行，留给下一只长大的。`),f,Be("p","mute",`图鉴 ${n.album.length}，明信片 ${n.mail.length} 张，名字，都一起来。原存档文字会保留，确认后将替换当前小屋。`),h)}function tE(e){for(let t of R.hear)e.heard.includes(t.id)||e.hear.push(t);for(let t of["got","heard"])e[t]=[...new Set([...e[t],...R[t]])];e.city=R.city,e.me=e.me||R.me,e.you=e.you||R.you,e.ai=e.ai||R.ai,e.asked=e.asked||R.asked,e.visits=[...new Set([...e.visits,...R.visits])].slice(-40),R=e,bn=null,pt(),Ba.close(),zh(),R.asks=[],U.clear(new Set),pn(),U.focus("top"),sn("搬好了。"),setTimeout(()=>{U.near()==="top"&&!U.cameraTouched&&!Cine.locked&&U.focus(null),R.asked||M4()},4200)}// Keep full-resolution photos out of the house save and the AI's view.
 // The device album stores only the pictures the player chose to take.
 var pocketCamera=(()=>{
  const by=la,view=by("finder"),mask=by("lensMask"),note=by("lensNotice");
